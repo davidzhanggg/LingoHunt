@@ -144,6 +144,9 @@ function MissionCard({ mission, status }: { mission: Mission; status: MissionSta
         <span className="mt-0.5 block text-xs text-muted-foreground">
           {mission.context} · {mission.minutes} min
         </span>
+        {mission.partner && (
+          <span className="mt-1 block text-xs font-semibold text-real-ink">{mission.partner.name}</span>
+        )}
         <span className="mt-2 flex flex-wrap items-center gap-1.5">
           <DifficultyBadge difficulty={mission.difficulty} />
           <XpChip>{mission.xp} XP</XpChip>

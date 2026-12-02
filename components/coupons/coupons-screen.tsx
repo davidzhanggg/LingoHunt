@@ -1,0 +1,41 @@
+'use client'
+
+import Link from 'next/link'
+import { Ticket } from 'lucide-react'
+import { cta } from '@/components/cta'
+import { PartnerCoupon } from '@/components/real-world/partner-coupon'
+import { ScreenBody, ScreenHeader } from '@/components/screen'
+import { ScreenSkeleton } from '@/components/skeleton'
+import { getEarnedCoupons } from '@/lib/journey'
+import { useJourney } from '@/lib/progress'
+
+export function CouponsScreen() {
+  const { progress, hydrated } = useJourney()
+  if (!hydrated) return <ScreenSkeleton />
+
+  const coupons = getEarnedCoupons(progress)
+
+  return (
+    <>
+      <ScreenHeader title="My coupons" backHref="/" />
+      <ScreenBody className="space-y-4">
+        {coupons.length > 0 ? (
+          <ul className="space-y-4" aria-label="Saved partner coupons">
+            {coupons.map(({ missionId, partner }) => (
+              <li key={missionId}><PartnerCoupon partner={partner} saved /></li>
+            ))}
+          </ul>
+        ) : (
+          <section className="rounded-3xl border border-dashed border-border p-5 text-center">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-real-soft text-real-ink">
+              <Ticket className="size-6" aria-hidden="true" />
+            </span>
+            <h1 className="mt-3 text-lg font-bold">No coupons yet</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Complete a mission at a LingoHunt partner to unlock a coupon.</p>
+            <Link href="/missions" className={cta('outline', 'mt-4')}>Explore missions</Link>
+          </section>
+        )}
+      </ScreenBody>
+    </>
+  )
+}

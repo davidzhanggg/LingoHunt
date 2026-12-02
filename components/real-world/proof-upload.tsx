@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Trash2 } from 'lucide-react'
+import { getMissionMedia, MAX_PROOF_MEDIA_BYTES } from '@/lib/mission-proof'
 
-export function ProofUpload({ disabled }: { disabled?: boolean }) {
-  const [proof, setProof] = useState<{ name: string; url: string } | null>(null)
+export function ProofUpload({ disabled, onFileChange }: { disabled?: boolean; onFileChange?: (file: File | null) => void }) {
+  const [proof, setProof] = useState<{ name: string; url: string; video: boolean } | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const urlRef = useRef<string | null>(null)
+  const allowVideo = Boolean(onFileChange)
 
   useEffect(
     () => () => {
@@ -23,10 +26,16 @@ export function ProofUpload({ disabled }: { disabled?: boolean }) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
+    if (allowVideo && (!file.size || file.size > MAX_PROOF_MEDIA_BYTES || !/^(image|video)\//.test(file.type))) {
+      setError('Choose a photo or video up to 15 MB.')
+      return
+    }
+    setError(null)
     release()
     const url = URL.createObjectURL(file)
     urlRef.current = url
-    setProof({ name: file.name, url })
+    setProof({ name: file.name, url, video: file.type.startsWith('video/') })
+    onFileChange?.(file)
   }
 
   return (
@@ -41,22 +50,24 @@ export function ProofUpload({ disabled }: { disabled?: boolean }) {
       {proof ? (
         <div className="mt-3 flex items-center gap-3 rounded-2xl bg-muted/60 p-2.5 duration-300 animate-in fade-in">
           {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, not optimizable */}
-          <img
-            src={proof.url}
-            alt="Preview of your selected proof photo"
-            className="size-14 shrink-0 rounded-xl object-cover"
-          />
+          {proof.video ? (
+            <video src={proof.url} muted playsInline preload="metadata" aria-label="Selected proof video" className="size-14 shrink-0 rounded-xl object-cover" />
+          ) : (
+            <img src={proof.url} alt="Preview of your selected proof photo" className="size-14 shrink-0 rounded-xl object-cover" />
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{proof.name}</p>
             <p className="text-xs text-muted-foreground">Attached on this device only</p>
           </div>
           <button
             type="button"
-            aria-label="Remove proof photo"
+            aria-label="Remove attachment"
             disabled={disabled}
             onClick={() => {
               release()
               setProof(null)
+              setError(null)
+              onFileChange?.(null)
             }}
             className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-card hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50"
           >
@@ -67,7 +78,7 @@ export function ProofUpload({ disabled }: { disabled?: boolean }) {
         <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-input p-3.5 transition-colors hover:bg-muted/50 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40">
           <input
             type="file"
-            accept="image/*"
+            accept={allowVideo ? 'image/*,video/*' : 'image/*'}
             className="sr-only"
             disabled={disabled}
             onChange={onChange}
@@ -76,10 +87,41 @@ export function ProofUpload({ disabled }: { disabled?: boolean }) {
             <ImagePlus className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-semibold">Upload a photo</span>
-            <span className="block text-xs text-muted-foreground">A receipt or your drink works well</span>
+            <span className="block text-sm font-semibold">{allowVideo ? 'Attach a photo or video' : 'Upload a photo'}</span>
+            <span className="block text-xs text-muted-foreground">{allowVideo ? 'Up to 15 MB · saved on this device' : 'A receipt or your drink works well'}</span>
           </span>
         </label>
+      )}
+      {error && <p role="alert" className="mt-2 text-xs text-foreground">{error}</p>}
+    </section>
+  )
+}
+
+export function SavedMissionMedia({ mediaId }: { mediaId: number }) {
+  const [media, setMedia] = useState<{ url: string; name: string; video: boolean } | null>(null)
+
+  useEffect(() => {
+    let active = true
+    let url: string | undefined
+    void getMissionMedia(mediaId).then((file) => {
+      if (!active || !file) return
+      url = URL.createObjectURL(file)
+      setMedia({ url, name: file.name, video: file.type.startsWith('video/') })
+    }).catch(() => {})
+    return () => {
+      active = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [mediaId])
+
+  if (!media) return null
+  return (
+    <section aria-label="Saved mission attachment" className="w-full rounded-3xl border border-border/70 bg-card p-4 text-left">
+      <h2 className="break-all text-sm font-semibold">{media.name}</h2>
+      {media.video ? (
+        <video src={media.url} controls playsInline preload="metadata" aria-label="Saved proof video" className="mt-2 max-h-52 w-full rounded-xl bg-muted" />
+      ) : (
+        <img src={media.url} alt="Saved mission proof" className="mt-2 max-h-52 w-full rounded-xl object-contain" />
       )}
     </section>
   )

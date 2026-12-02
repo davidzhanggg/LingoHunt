@@ -4,6 +4,7 @@ export type AccentId = 'american' | 'british' | 'australian' | 'singaporean'
 export type MissionIconKey = 'hand' | 'coffee' | 'map-pin' | 'shopping-bag' | 'utensils' | 'receipt'
 export type Rating = 'great' | 'good' | 'basic'
 export type Lines = string | Record<AccentId, string>
+export type MissionVenue = 'local' | 'partner'
 
 export type PracticeOption = {
   text: string
@@ -17,6 +18,23 @@ export type PracticeTurn = {
   keywords: string[]
   tip: string
   options: PracticeOption[]
+}
+
+export type MissionPartner = {
+  name: string
+  address: string
+  neighborhood: string
+  description: string
+  missionTitle: string
+  visitInstructions: string
+  practiceSummary: string
+  practiceRole: string
+  openingLine?: Lines
+  openingReplies: string[]
+  objectives: string[]
+  phrases: { text: string; note: string }[]
+  dialogue: { speaker: 'them' | 'you'; text: string }[]
+  offer: { headline: string; redemptionInstructions?: string }
 }
 
 export type Mission = {
@@ -36,6 +54,7 @@ export type Mission = {
   dialogue: { speaker: 'them' | 'you'; text: string }[]
   practice: PracticeTurn[]
   closing: Lines
+  partner?: MissionPartner
 }
 
 export type Level = {
@@ -139,94 +158,6 @@ export const MISSIONS: Mission[] = [
     closing: 'See you around, Alex!',
   },
   {
-    id: 'order-coffee',
-    levelId: 1,
-    title: 'Order a Coffee',
-    summary: 'Order a drink and ask for one small change.',
-    context: 'Café',
-    place: 'any café',
-    difficulty: 'Beginner',
-    xp: 50,
-    minutes: 10,
-    icon: 'coffee',
-    persona: { name: 'Maya', role: 'barista' },
-    objectives: [
-      'Order a drink by name and size',
-      'Ask for one change, like oat milk',
-      'Confirm the price or your order',
-    ],
-    phrases: [
-      { text: 'Could I get a medium latte, please?', note: 'Polite ordering' },
-      { text: 'Could you make that with oat milk?', note: 'Requesting a change' },
-      { text: 'Is there an extra charge?', note: 'Checking the price' },
-      { text: "That's everything, thank you.", note: 'Finishing your order' },
-    ],
-    dialogue: [
-      { speaker: 'them', text: 'Hi! What can I get for you?' },
-      { speaker: 'you', text: 'Could I get a medium latte, please?' },
-      { speaker: 'them', text: 'Sure. Is regular milk okay?' },
-      { speaker: 'you', text: 'Could you make that with oat milk?' },
-      { speaker: 'them', text: 'Oat milk is 75 cents extra. Is that okay?' },
-      { speaker: 'you', text: "That's fine, thank you." },
-    ],
-    practice: [
-      {
-        ai: {
-          american: 'Hey there! What can I get started for you?',
-          british: 'Hiya! What can I get you?',
-          australian: "G'day! What are you after today?",
-          singaporean: 'Hello! What would you like to order?',
-        },
-        goal: 'Order a drink with a size',
-        keywords: ['latte', 'coffee', 'medium', 'small', 'large', 'please'],
-        tip: 'Start with "Could I get…" because it is polite and works in any café.',
-        options: [
-          { text: 'Could I get a medium latte, please?', rating: 'great', feedback: 'Polite, clear, and you gave the size.' },
-          { text: 'I want a latte.', rating: 'good', feedback: 'Understood, but "Could I get…" sounds friendlier.' },
-          { text: 'Latte.', rating: 'basic', feedback: 'It works. Add a size and "please" to sound confident.' },
-        ],
-      },
-      {
-        ai: {
-          american: 'You got it. Is regular milk okay?',
-          british: 'Lovely. Is normal milk all right?',
-          australian: 'Too easy. Full cream milk okay?',
-          singaporean: 'Sure, can. Fresh milk okay?',
-        },
-        goal: 'Ask for oat milk and check the price',
-        keywords: ['oat', 'milk', 'extra', 'charge', 'cost'],
-        tip: 'Pair the request with a question: "Is there an extra charge?"',
-        options: [
-          { text: 'Could you make that with oat milk instead? Is there an extra charge?', rating: 'great', feedback: 'You asked for the change and checked the price in one go.' },
-          { text: 'Oat milk, please.', rating: 'good', feedback: 'Clear. Try asking about the extra cost too.' },
-          { text: 'No.', rating: 'basic', feedback: 'Say what you would like instead so the barista can help.' },
-        ],
-      },
-      {
-        ai: {
-          american: 'Oat milk is 75 cents extra. For here or to go?',
-          british: "Oat milk's 50p extra. Is that to have in or take away?",
-          australian: "Oat's 80 cents extra. Having here or takeaway?",
-          singaporean: 'Oat milk is 90 cents more. Having here or takeaway?',
-        },
-        goal: 'Confirm and finish your order',
-        keywords: ['to go', 'takeaway', 'take away', 'here', 'fine', 'thank'],
-        tip: '"To go" and "takeaway" mean the same thing, so listen for the local one.',
-        options: [
-          { text: "That's fine. To go, please. That's everything, thank you.", rating: 'great', feedback: 'You confirmed the price, answered, and closed politely.' },
-          { text: 'To go, please.', rating: 'good', feedback: 'Good answer. Confirming the extra charge shows you understood.' },
-          { text: 'Yes.', rating: 'basic', feedback: 'Which one? Answer with "For here" or "To go".' },
-        ],
-      },
-    ],
-    closing: {
-      american: 'Awesome. One medium oat latte coming right up!',
-      british: "Brilliant. One medium oat latte, won't be a minute!",
-      australian: 'Beauty. One medium oat latte, coming up!',
-      singaporean: 'Okay, one medium oat latte. Ready in a while!',
-    },
-  },
-  {
     id: 'ask-directions',
     levelId: 1,
     title: 'Ask for Directions',
@@ -294,6 +225,233 @@ export const MISSIONS: Mission[] = [
     closing: "That's it. You can't miss it!",
   },
   {
+    id: 'order-coffee',
+    levelId: 1,
+    title: 'Order a Snack or Drink',
+    summary: 'Order at a counter, ask one follow-up question, and confirm the total.',
+    context: 'Café',
+    place: 'a local café or bakery',
+    partner: {
+      name: '46 Mott Deli',
+      address: '46 Mott St, New York, NY 10013',
+      neighborhood: 'Chinatown, Manhattan',
+      description: 'A Cantonese bakery in Manhattan’s Chinatown serving snacks like tofu pudding and fresh soy milk.',
+      missionTitle: 'Order at 46 Mott Deli',
+      visitInstructions: 'Place an order in English at the counter. After your visit, check off what you did.',
+      practiceSummary: 'Practice ordering a snack or drink at a Cantonese bakery counter.',
+      practiceRole: 'bakery counter worker',
+      openingReplies: [
+        'Could I get a tofu pudding, please?',
+        'I’d like some soy milk, please.',
+        'What snacks would you recommend?',
+      ],
+      objectives: [
+        'Order a drink or snack in English',
+        'Ask one question about your order, such as how it’s served',
+        'Confirm your order or the total and thank the staff',
+      ],
+      phrases: [
+        { text: 'Could I get a tofu pudding, please?', note: 'Order a snack politely' },
+        { text: 'Is the soy milk sweetened?', note: 'Ask about a drink' },
+        { text: 'Can I get that to go?', note: 'Ask for takeaway' },
+        { text: 'How much is that altogether?', note: 'Confirm the total' },
+      ],
+      dialogue: [
+        { speaker: 'them', text: 'Hi! What can I get for you?' },
+        { speaker: 'you', text: 'Could I get some soy milk, please?' },
+        { speaker: 'them', text: 'Of course. Anything else?' },
+        { speaker: 'you', text: 'Is the soy milk sweetened?' },
+        { speaker: 'them', text: 'Let me check that for you.' },
+        { speaker: 'you', text: 'Thanks. How much is that altogether?' },
+      ],
+      offer: { headline: '10% off' },
+    },
+    difficulty: 'Beginner',
+    xp: 50,
+    minutes: 10,
+    icon: 'coffee',
+    persona: { name: 'Maya', role: 'counter server' },
+    objectives: [
+      'Order a drink or snack by name',
+      'Ask one question about the item or request a change',
+      'Confirm the price or your order',
+    ],
+    phrases: [
+      { text: 'Could I get a tea and a pastry, please?', note: 'Order a drink or snack politely' },
+      { text: 'What kinds of pastries do you have?', note: 'Ask what is available' },
+      { text: 'Can I get that to go?', note: 'Ask for takeaway' },
+      { text: 'How much is that altogether?', note: 'Confirm the total' },
+      { text: "That's everything, thank you.", note: 'Finishing your order' },
+    ],
+    dialogue: [
+      { speaker: 'them', text: 'Hi! What can I get for you?' },
+      { speaker: 'you', text: 'Could I get a tea and a pastry, please?' },
+      { speaker: 'them', text: 'Sure. We have croissants and muffins.' },
+      { speaker: 'you', text: 'A croissant, please. Can I get that to go?' },
+      { speaker: 'them', text: 'Of course. A tea and a croissant to go.' },
+      { speaker: 'you', text: 'That’s right, thank you.' },
+    ],
+    practice: [
+      {
+        ai: {
+          american: 'Hey there! What can I get started for you?',
+          british: 'Hiya! What can I get you?',
+          australian: "G'day! What are you after today?",
+          singaporean: 'Hello! What would you like to order?',
+        },
+        goal: 'Order a drink or snack',
+        keywords: ['tea', 'coffee', 'pastry', 'croissant', 'please'],
+        tip: 'Start with "Could I get…" because it is polite and works in any café.',
+        options: [
+          { text: 'Could I get a tea and a pastry, please?', rating: 'great', feedback: 'A clear, polite order.' },
+          { text: 'A croissant, please.', rating: 'great', feedback: 'Short and polite.' },
+          { text: 'What snacks do you have today?', rating: 'great', feedback: 'A useful question before ordering.' },
+        ],
+      },
+      {
+        ai: {
+          american: 'Sure! We have croissants and muffins.',
+          british: 'Lovely. There are croissants and muffins today.',
+          australian: 'Too easy. We’ve got croissants and muffins.',
+          singaporean: 'Sure, can. We have croissants and muffins today.',
+        },
+        goal: 'Ask a follow-up question about your order',
+        keywords: ['croissant', 'muffin', 'warm', 'size', 'extra'],
+        tip: 'Ask a short question about the item, such as "Can you warm it up?"',
+        options: [
+          { text: 'A croissant, please. Can you warm it up?', rating: 'great', feedback: 'You chose an item and asked for a change.' },
+          { text: 'I’ll take a muffin, please.', rating: 'good', feedback: 'Clear choice. Try asking one thing about it.' },
+          { text: 'That one.', rating: 'basic', feedback: 'Name the item so the server can confirm it.' },
+        ],
+      },
+      {
+        ai: {
+          american: 'Of course. Is that for here or to go?',
+          british: 'Of course. Is that to have in or take away?',
+          australian: 'No worries. Having here or takeaway?',
+          singaporean: 'Sure. Having here or takeaway?',
+        },
+        goal: 'Confirm and finish your order',
+        keywords: ['to go', 'takeaway', 'take away', 'here', 'total', 'thank'],
+        tip: '"To go" and "takeaway" mean the same thing, so listen for the local one.',
+        options: [
+          { text: 'To go, please. How much is that altogether?', rating: 'great', feedback: 'You answered clearly and checked the total.' },
+          { text: 'To go, please.', rating: 'good', feedback: 'Good answer. You can also confirm the total.' },
+          { text: 'Yes.', rating: 'basic', feedback: 'Which one? Answer with "For here" or "To go".' },
+        ],
+      },
+    ],
+    closing: {
+      american: 'Got it. Your order will be ready shortly!',
+      british: 'Lovely. Your order won’t be a minute!',
+      australian: 'No worries. Your order is coming right up!',
+      singaporean: 'Okay, your order will be ready in a while!',
+    },
+  },
+  {
+    id: 'restaurant-recommendation',
+    levelId: 2,
+    title: 'Ask for a Restaurant Recommendation',
+    summary: 'Ask a local where to eat and get details you can act on.',
+    context: 'Restaurant',
+    place: 'your neighborhood',
+    partner: {
+      name: 'Ziggle Tofu & Grill',
+      address: '149-06 41st Ave, Flushing, NY 11355',
+      neighborhood: 'Flushing, Queens',
+      description: 'A Korean restaurant serving soft tofu stew, bibimbap, and Korean barbecue.',
+      missionTitle: 'Ask for a Recommendation at Ziggle',
+      visitInstructions: 'Visit the Flushing restaurant and ask a staff member in English what they recommend from the menu.',
+      practiceSummary: 'Ask a server at Ziggle for a dish recommendation and follow up about the menu.',
+      practiceRole: 'restaurant server',
+      openingLine: 'Welcome to Ziggle! Have you been here before, or can I recommend something?',
+      openingReplies: [
+        'It’s my first time. What dish would you recommend?',
+        'I like tofu. What would you suggest?',
+        'Could you recommend something mild?',
+      ],
+      objectives: [
+        'Ask a staff member to recommend a dish',
+        'Share a preference, such as what you like or how spicy you want it',
+        'Ask one follow-up question about the recommendation and thank the staff',
+      ],
+      phrases: [
+        { text: 'What dish would you recommend for a first visit?', note: 'Ask for a recommendation' },
+        { text: 'I’d like something mild. What would you suggest?', note: 'Share your preference' },
+        { text: 'How spicy is the soft tofu stew?', note: 'Ask a follow-up question' },
+        { text: 'That sounds great. Thanks for the recommendation!', note: 'End the conversation politely' },
+      ],
+      dialogue: [
+        { speaker: 'them', text: 'Welcome to Ziggle! Can I recommend something?' },
+        { speaker: 'you', text: 'Yes, please. I like tofu. What would you suggest?' },
+        { speaker: 'them', text: 'You might like the soft tofu stew.' },
+        { speaker: 'you', text: 'How spicy is it?' },
+        { speaker: 'them', text: 'Let me tell you a little more about it.' },
+        { speaker: 'you', text: 'Thanks for the recommendation!' },
+      ],
+      offer: { headline: 'Free dessert' },
+    },
+    difficulty: 'Intermediate',
+    xp: 90,
+    minutes: 15,
+    icon: 'utensils',
+    persona: { name: 'Leo', role: 'local' },
+    objectives: [
+      'Ask for a recommendation nearby',
+      'Share a preference or budget',
+      'Ask a follow-up, like what to order',
+    ],
+    phrases: [
+      { text: 'Could you recommend a good place to eat around here?', note: 'Asking for a recommendation' },
+      { text: "I'm looking for something not too expensive.", note: 'Sharing your budget' },
+      { text: 'What would you order there?', note: 'A natural follow-up' },
+      { text: 'Do I need a reservation?', note: 'Checking before you go' },
+    ],
+    dialogue: [
+      { speaker: 'you', text: 'Could you recommend a good place to eat around here?' },
+      { speaker: 'them', text: 'What kind of food do you like?' },
+      { speaker: 'you', text: 'Something casual and not too expensive.' },
+      { speaker: 'them', text: 'Try Noodle House on the corner.' },
+      { speaker: 'you', text: 'What would you order there?' },
+    ],
+    practice: [
+      {
+        ai: 'You look a bit lost. Can I help with something?',
+        goal: 'Ask for a recommendation',
+        keywords: ['recommend', 'place to eat', 'restaurant', 'around here'],
+        tip: '"Could you recommend…" invites a personal answer, not just directions.',
+        options: [
+          { text: 'Yes, please! Could you recommend a good place to eat around here?', rating: 'great', feedback: 'Friendly and clear about what you want.' },
+          { text: 'Where is a restaurant?', rating: 'good', feedback: 'Clear. Asking for a recommendation gets you a better answer.' },
+          { text: "I'm hungry.", rating: 'basic', feedback: 'Turn it into a question so they know how to help.' },
+        ],
+      },
+      {
+        ai: 'Of course! What kind of food are you in the mood for?',
+        goal: 'Share a preference or budget',
+        keywords: ['casual', 'expensive', 'cheap', 'budget', 'something', 'noodles'],
+        tip: 'Give one preference and one limit, like a cuisine plus a budget.',
+        options: [
+          { text: 'Something casual and not too expensive. Maybe noodles.', rating: 'great', feedback: 'A style, a budget, and a cuisine. Very easy to answer.' },
+          { text: 'Anything is fine.', rating: 'good', feedback: 'Friendly, but a preference helps them choose for you.' },
+          { text: 'Food.', rating: 'basic', feedback: 'Share a type of food or a budget to get a useful answer.' },
+        ],
+      },
+      {
+        ai: "Then try Noodle House on the corner. It's my favourite.",
+        goal: 'Ask a follow-up question',
+        keywords: ['order', 'reservation', 'what would', 'busy', 'far'],
+        tip: 'A follow-up like "What would you order?" turns a tip into a real conversation.',
+        options: [
+          { text: 'That sounds great. What would you order there?', rating: 'great', feedback: 'You showed interest and kept the chat going.' },
+          { text: 'Is it far?', rating: 'good', feedback: 'Useful question. Asking what to order keeps the chat going.' },
+          { text: 'Thanks, bye.', rating: 'basic', feedback: 'Before you go, ask one follow-up to get the most from the tip.' },
+        ],
+      },
+    ],
+    closing: "Get the beef noodle soup. You won't regret it!",
+  },
+  {
     id: 'find-product',
     levelId: 2,
     title: 'Find a Product at a Store',
@@ -359,73 +517,6 @@ export const MISSIONS: Mission[] = [
       },
     ],
     closing: "There's a one-metre one for nine dollars. I'll show you where it is.",
-  },
-  {
-    id: 'restaurant-recommendation',
-    levelId: 2,
-    title: 'Ask for a Restaurant Recommendation',
-    summary: 'Ask a local where to eat and get details you can act on.',
-    context: 'Restaurant',
-    place: 'your neighborhood',
-    difficulty: 'Intermediate',
-    xp: 90,
-    minutes: 15,
-    icon: 'utensils',
-    persona: { name: 'Leo', role: 'local' },
-    objectives: [
-      'Ask for a recommendation nearby',
-      'Share a preference or budget',
-      'Ask a follow-up, like what to order',
-    ],
-    phrases: [
-      { text: 'Could you recommend a good place to eat around here?', note: 'Asking for a recommendation' },
-      { text: "I'm looking for something not too expensive.", note: 'Sharing your budget' },
-      { text: 'What would you order there?', note: 'A natural follow-up' },
-      { text: 'Do I need a reservation?', note: 'Checking before you go' },
-    ],
-    dialogue: [
-      { speaker: 'you', text: 'Could you recommend a good place to eat around here?' },
-      { speaker: 'them', text: 'What kind of food do you like?' },
-      { speaker: 'you', text: 'Something casual and not too expensive.' },
-      { speaker: 'them', text: 'Try Noodle House on the corner.' },
-      { speaker: 'you', text: 'What would you order there?' },
-    ],
-    practice: [
-      {
-        ai: 'You look a bit lost. Can I help with something?',
-        goal: 'Ask for a recommendation',
-        keywords: ['recommend', 'place to eat', 'restaurant', 'around here'],
-        tip: '"Could you recommend…" invites a personal answer, not just directions.',
-        options: [
-          { text: 'Yes, please! Could you recommend a good place to eat around here?', rating: 'great', feedback: 'Friendly and clear about what you want.' },
-          { text: 'Where is a restaurant?', rating: 'good', feedback: 'Clear. Asking for a recommendation gets you a better answer.' },
-          { text: "I'm hungry.", rating: 'basic', feedback: 'Turn it into a question so they know how to help.' },
-        ],
-      },
-      {
-        ai: 'Of course! What kind of food are you in the mood for?',
-        goal: 'Share a preference or budget',
-        keywords: ['casual', 'expensive', 'cheap', 'budget', 'something', 'noodles'],
-        tip: 'Give one preference and one limit, like a cuisine plus a budget.',
-        options: [
-          { text: 'Something casual and not too expensive. Maybe noodles.', rating: 'great', feedback: 'A style, a budget, and a cuisine. Very easy to answer.' },
-          { text: 'Anything is fine.', rating: 'good', feedback: 'Friendly, but a preference helps them choose for you.' },
-          { text: 'Food.', rating: 'basic', feedback: 'Share a type of food or a budget to get a useful answer.' },
-        ],
-      },
-      {
-        ai: "Then try Noodle House on the corner. It's my favourite.",
-        goal: 'Ask a follow-up question',
-        keywords: ['order', 'reservation', 'what would', 'busy', 'far'],
-        tip: 'A follow-up like "What would you order?" turns a tip into a real conversation.',
-        options: [
-          { text: 'That sounds great. What would you order there?', rating: 'great', feedback: 'You showed interest and kept the chat going.' },
-          { text: 'Is it far?', rating: 'good', feedback: 'Useful question. Asking what to order keeps the chat going.' },
-          { text: 'Thanks, bye.', rating: 'basic', feedback: 'Before you go, ask one follow-up to get the most from the tip.' },
-        ],
-      },
-    ],
-    closing: "Get the beef noodle soup. You won't regret it!",
   },
   {
     id: 'billing-mixup',
@@ -521,14 +612,44 @@ export function getClosingLine(mission: Mission, accent: AccentId): string {
     : mission.closing[accent]
 }
 
-export function getMissionSteps(mission: Mission): { title: string; detail: string }[] {
+export function parseMissionVenue(value: unknown): MissionVenue {
+  return value === 'partner' ? 'partner' : 'local'
+}
+
+export function getMissionScenario(mission: Mission, venue: MissionVenue) {
+  const partner = venue === 'partner' ? mission.partner : undefined
+  return {
+    partner,
+    title: partner?.missionTitle ?? mission.title,
+    place: partner?.name ?? mission.place,
+    summary: partner?.practiceSummary ?? mission.summary,
+    persona: { ...mission.persona, role: partner?.practiceRole ?? mission.persona.role },
+    objectives: partner?.objectives ?? mission.objectives,
+    phrases: partner?.phrases ?? mission.phrases,
+    dialogue: partner?.dialogue ?? mission.dialogue,
+    practiceGoals: partner?.objectives ?? mission.practice.map(({ goal }) => goal),
+    openingLine: partner?.openingLine ?? mission.practice[0].ai,
+    openingReplies: partner?.openingReplies ?? mission.practice[0].options.map(({ text }) => text),
+  }
+}
+
+export function getMissionLinks(missionId: string, venue: MissionVenue) {
+  const details = `/missions/${missionId}`
+  const practice = `/practice?mission=${missionId}`
+  return venue === 'partner'
+    ? { details: `${details}?venue=partner`, practice: `${practice}&venue=partner`, complete: `${details}/complete?venue=partner` }
+    : { details, practice, complete: `${details}/complete` }
+}
+
+export function getMissionSteps(mission: Mission, venue: MissionVenue): { title: string; detail: string }[] {
+  const { persona, place, partner } = getMissionScenario(mission, venue)
   return [
     {
       title: 'Warm up with AI practice',
-      detail: `Rehearse with ${mission.persona.name}, your AI ${mission.persona.role}. Optional, but it helps.`,
+      detail: `Rehearse with ${persona.name}, your AI ${persona.role}. Optional, but it helps.`,
     },
     {
-      title: `Go to ${mission.place}`,
+      title: `Go to ${place}`,
       detail: 'Pick a calm moment so you are not rushed.',
     },
     {
@@ -537,7 +658,7 @@ export function getMissionSteps(mission: Mission): { title: string; detail: stri
     },
     {
       title: 'Check off and confirm',
-      detail: `Tick your objectives and collect ${mission.xp} XP.`,
+      detail: partner ? 'Confirm your visit to unlock the partner coupon.' : 'Tick your objectives and add a short reflection.',
     },
   ]
 }

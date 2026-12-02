@@ -1,19 +1,46 @@
 import { Lightbulb, Volume2 } from 'lucide-react'
-import type { Rating } from '@/lib/data'
+import type { PracticeFeedback } from '@/lib/practice-input'
 import { cn } from '@/lib/utils'
 
 export type ChatItem = {
   id: number
-  kind: 'ai' | 'user' | 'feedback'
+  kind: 'ai' | 'user'
   text: string
-  rating?: Rating
-  tip?: string
+  feedback?: PracticeFeedback | null
 }
 
-const RATINGS: Record<Rating, { label: string; className: string }> = {
+const RATINGS: Record<PracticeFeedback['rating'], { label: string; className: string }> = {
   great: { label: 'Strong reply', className: 'bg-secondary text-secondary-foreground' },
   good: { label: 'Good start', className: 'bg-xp-soft text-xp' },
   basic: { label: 'Keep building', className: 'bg-real-soft text-real-ink' },
+}
+
+function FeedbackCard({ feedback }: { feedback: PracticeFeedback | null }) {
+  const rating = feedback ? RATINGS[feedback.rating] : null
+
+  return (
+    <div className="w-full rounded-2xl border border-dashed border-input p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Feedback
+        </p>
+        {rating && (
+          <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', rating.className)}>
+            {rating.label}
+          </span>
+        )}
+      </div>
+      <p className="mt-1.5 text-[13px] leading-relaxed">
+        {feedback?.comment ?? 'Feedback was unavailable for this reply.'}
+      </p>
+      {feedback && (
+        <p className="mt-1.5 flex gap-1.5 text-xs leading-relaxed text-muted-foreground">
+          <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-xp" aria-hidden="true" />
+          <span><span className="font-semibold text-foreground">Speaking tip:</span> {feedback.speakingTip}</span>
+        </p>
+      )}
+    </div>
+  )
 }
 
 export function ChatMessage({
@@ -25,32 +52,6 @@ export function ChatMessage({
   personaName: string
   onListen?: () => void
 }) {
-  if (item.kind === 'feedback') {
-    const rating = RATINGS[item.rating ?? 'good']
-    return (
-      <div className="rounded-2xl border border-dashed border-input p-3 duration-300 animate-in fade-in slide-in-from-bottom-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Demo feedback
-          </span>
-          <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', rating.className)}>
-            {rating.label}
-          </span>
-        </div>
-        <p className="mt-1.5 text-[13px] leading-relaxed">{item.text}</p>
-        {item.tip && (
-          <p className="mt-1.5 flex gap-1.5 text-xs leading-relaxed text-muted-foreground">
-            <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-xp" aria-hidden="true" />
-            <span>
-              <span className="font-semibold text-foreground">Speaking tip: </span>
-              {item.tip}
-            </span>
-          </p>
-        )}
-      </div>
-    )
-  }
-
   const isUser = item.kind === 'user'
 
   return (
@@ -82,6 +83,9 @@ export function ChatMessage({
           <Volume2 className="size-3.5" aria-hidden="true" />
           Listen
         </button>
+      )}
+      {isUser && item.feedback !== undefined && (
+        <div className="mt-3 w-full"><FeedbackCard feedback={item.feedback} /></div>
       )}
     </div>
   )

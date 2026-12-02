@@ -6,7 +6,7 @@ import { ArrowRight, Bot, Footprints, type LucideIcon } from 'lucide-react'
 import { DifficultyBadge, XpChip } from '@/components/badges'
 import { cta } from '@/components/cta'
 import { MissionIcon } from '@/components/mission-icon'
-import { PRACTICE_XP, type Mission } from '@/lib/data'
+import { PRACTICE_XP, getMissionLinks, type Mission } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
 type Mode = 'ai' | 'real'
@@ -20,6 +20,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
   const [chosen, setChosen] = useState<Mode | null>(null)
   const mode = chosen ?? (practiced ? 'real' : 'ai')
   const isAi = mode === 'ai'
+  const links = getMissionLinks(mission.id, 'local')
 
   return (
     <section aria-label="Today's recommended mission" className="space-y-3">
@@ -58,7 +59,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
               isAi ? 'text-secondary-foreground' : 'text-real-ink',
             )}
           >
-            Today&apos;s mission
+            Today’s mission
           </p>
           <XpChip className="bg-card">+{isAi ? PRACTICE_XP : mission.xp} XP</XpChip>
         </div>
@@ -71,8 +72,13 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
             <p className="mt-1.5 text-sm leading-relaxed text-foreground/75">
               {isAi
                 ? `Rehearse with ${mission.persona.name}, your AI ${mission.persona.role}.`
-                : `Do it for real at ${mission.place}.`}
+                : `Try it in person at ${mission.place}.`}
             </p>
+            {!isAi && mission.partner && (
+              <p className="mt-2 text-xs font-semibold text-foreground/75">
+                Partner option · {mission.partner.name}
+              </p>
+            )}
           </div>
           <span
             className={cn(
@@ -92,14 +98,14 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
         </div>
 
         <Link
-          href={isAi ? `/practice?mission=${mission.id}` : `/missions/${mission.id}/complete`}
+          href={isAi ? links.practice : mission.partner ? links.details : links.complete}
           className={cta(isAi ? 'primary' : 'real', 'mt-5')}
         >
-          Continue Your Journey
+          {isAi ? 'Start AI practice' : mission.partner ? 'Choose a venue' : 'Start real-world mission'}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         <Link
-          href={`/missions/${mission.id}`}
+          href={links.details}
           className="mx-auto mt-3 flex w-fit rounded-full px-2 py-1 text-xs font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40"
         >
           View mission details

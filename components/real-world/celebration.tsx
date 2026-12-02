@@ -3,9 +3,12 @@ import type { CSSProperties } from 'react'
 import { Award, Check, Flame } from 'lucide-react'
 import { cta } from '@/components/cta'
 import { ProgressBar } from '@/components/progress-bar'
+import { SavedMissionProof } from '@/components/real-world/mission-reflection'
+import { PartnerCoupon } from '@/components/real-world/partner-coupon'
 import { ScreenBody, ScreenFooter, ScreenHeader } from '@/components/screen'
-import type { Mission } from '@/lib/data'
+import { getMissionScenario, type Mission, type MissionVenue } from '@/lib/data'
 import { getLevelInfo } from '@/lib/journey'
+import type { MissionProof } from '@/lib/mission-proof'
 import type { ActivityResult } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 
@@ -42,15 +45,18 @@ function Confetti() {
   )
 }
 
-export function Celebration({ mission, outcome }: { mission: Mission; outcome: ActivityResult }) {
+export function Celebration({ mission, venue, outcome, proof }: {
+  mission: Mission; venue: MissionVenue; outcome: ActivityResult; proof?: MissionProof
+}) {
   const before = getLevelInfo(outcome.xpBefore)
   const after = getLevelInfo(outcome.xpAfter)
   const leveledUp = after.current.id > before.current.id
+  const { title, partner } = getMissionScenario(mission, venue)
 
   return (
     <>
       <Confetti />
-      <ScreenHeader title="Mission complete" subtitle={mission.title} />
+      <ScreenHeader title="Mission complete" subtitle={title} />
 
       <ScreenBody className="space-y-4">
         <div role="status" className="flex flex-col items-center pt-2 text-center">
@@ -59,14 +65,22 @@ export function Celebration({ mission, outcome }: { mission: Mission; outcome: A
           </span>
           <h1 className="mt-4 text-[28px] font-bold leading-tight tracking-tight">You did it.</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {mission.title} is done, out in the real world.
+            {partner
+              ? `You completed your visit at ${partner.name}.`
+              : `${mission.title} is done, out in the real world.`}
           </p>
         </div>
 
-        <div className="rounded-3xl bg-xp-soft p-6 text-center duration-500 animate-in fade-in zoom-in-95">
-          <p className="text-5xl font-bold tracking-tight text-xp">+{outcome.xpGained}</p>
-          <p className="mt-1 text-sm font-semibold text-xp">XP earned</p>
-        </div>
+        {partner && <PartnerCoupon partner={partner} />}
+
+        {outcome.xpGained > 0 && (
+          <div className="rounded-3xl bg-xp-soft p-6 text-center duration-500 animate-in fade-in zoom-in-95">
+            <p className="text-5xl font-bold tracking-tight text-xp">+{outcome.xpGained}</p>
+            <p className="mt-1 text-sm font-semibold text-xp">XP earned</p>
+          </div>
+        )}
+
+        {proof && <SavedMissionProof missionId={mission.id} proof={proof} />}
 
         <section aria-label="Level progress" className="rounded-3xl border border-border/70 bg-card p-4">
           <div className="flex items-center justify-between gap-3">
@@ -111,11 +125,11 @@ export function Celebration({ mission, outcome }: { mission: Mission; outcome: A
       </ScreenBody>
 
       <ScreenFooter>
-        <Link href="/roadmap" className={cta('primary')}>
-          See Updated Roadmap
+        <Link href={partner ? '/coupons' : '/roadmap'} className={cta('primary')}>
+          {partner ? 'View my coupons' : 'See Updated Roadmap'}
         </Link>
-        <Link href="/" className={cta('outline')}>
-          Back to Home
+        <Link href={partner ? '/roadmap' : '/'} className={cta('outline')}>
+          {partner ? 'See Updated Roadmap' : 'Back to Home'}
         </Link>
       </ScreenFooter>
     </>
