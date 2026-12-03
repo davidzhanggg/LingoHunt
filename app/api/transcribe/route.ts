@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   const mimeType = audio.type.split(';')[0].trim().toLowerCase()
   if (!VOICE_MIME_TYPES.some((allowed) => allowed === mimeType)) {
-    return Response.json({ error: 'This recording format is unsupported. You can type your reply.' }, { status: 415 })
+    return Response.json({ error: 'This recording format is unsupported.' }, { status: 415 })
   }
 
   try {
@@ -41,13 +41,13 @@ export async function POST(request: Request) {
     })
     const text = result.text?.trim()
     if (!text) {
-      return Response.json({ error: 'No clear speech detected. Try recording again or type your reply.' }, { status: 422 })
+      return Response.json({ error: 'No clear speech detected. Try recording again.' }, { status: 422 })
     }
     return Response.json({ text })
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) {
-      return Response.json({ error: 'Gemini is at its request limit. Try again in a moment or type your reply.' }, { status: 429 })
+      return Response.json({ error: 'Gemini is at its request limit. Try again in a moment.' }, { status: 429 })
     }
-    return Response.json({ error: 'Could not transcribe the recording. Try again or type your reply.' }, { status: 502 })
+    return Response.json({ error: 'Could not transcribe the recording. Try again.' }, { status: 502 })
   }
 }
