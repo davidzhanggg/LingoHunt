@@ -1,20 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { Award, Bot, Check, Clock, Flame, Footprints, MapPin, Store, Target, Zap, type LucideIcon } from 'lucide-react'
+import { Award, Bot, Check, Clock, Flame, Footprints, Target, Zap, type LucideIcon } from 'lucide-react'
 import { DifficultyBadge, XpChip } from '@/components/badges'
 import { cta } from '@/components/cta'
 import { LockedNotice } from '@/components/locked-notice'
 import { MissionIcon } from '@/components/mission-icon'
-import { PartnerVisitCard } from '@/components/missions/partner-visit-card'
 import { ScreenBody, ScreenFooter, ScreenHeader } from '@/components/screen'
 import { ScreenSkeleton } from '@/components/skeleton'
-import { PRACTICE_XP, getMission, getMissionLinks, getMissionScenario, getMissionSteps, type MissionPartner, type MissionVenue } from '@/lib/data'
-import { hasCompletedRealWorldMission, isUnlocked } from '@/lib/journey'
+import { PRACTICE_XP, getMission, getMissionLinks, getMissionSteps } from '@/lib/data'
+import { isUnlocked } from '@/lib/journey'
 import { useJourney } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 
-export function MissionDetailsScreen({ missionId, venue }: { missionId: string; venue: MissionVenue }) {
+export function MissionDetailsScreen({ missionId }: { missionId: string }) {
   const { progress, hydrated, xp, level } = useJourney()
   const mission = getMission(missionId)
 
@@ -23,12 +22,8 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
   if (!isUnlocked(mission, xp)) return <LockedNotice mission={mission} xp={xp} />
 
   const practiced = progress.practiced.includes(mission.id)
-  const earnedMissionXp = progress.completed.includes(mission.id)
-  const scenario = getMissionScenario(mission, venue)
-  const { partner } = scenario
-  const activeVenue = partner ? 'partner' : 'local'
-  const completed = hasCompletedRealWorldMission(mission, progress, activeVenue)
-  const links = getMissionLinks(mission.id, activeVenue)
+  const completed = progress.completed.includes(mission.id)
+  const links = getMissionLinks(mission.id)
 
   return (
     <>
@@ -68,19 +63,9 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
           </div>
         </section>
 
-        {mission.partner && (
-          <VenueChoices
-            missionId={mission.id}
-            localLabel={mission.context === 'Restaurant' ? 'In your neighborhood' : 'Any local café or bakery'}
-            partner={mission.partner}
-            venue={activeVenue}
-          />
-        )}
-        {partner && <PartnerVisitCard partner={partner} />}
-
-        <Section title={partner ? 'Real-world objectives' : 'Objectives'}>
+        <Section title="Objectives">
           <ul className="space-y-2.5 rounded-3xl border border-border/70 bg-card p-4">
-            {scenario.objectives.map((objective) => (
+            {mission.objectives.map((objective) => (
               <li key={objective} className="flex items-start gap-3 text-sm leading-snug">
                 <Target className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 {objective}
@@ -91,7 +76,7 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
 
         <Section title="Useful phrases">
           <ul className="space-y-2">
-            {scenario.phrases.map((phrase) => (
+            {mission.phrases.map((phrase) => (
               <li key={phrase.text} className="rounded-2xl border border-border/70 bg-card p-3.5">
                 <p className="text-sm font-semibold leading-snug">
                   {'“'}
@@ -104,9 +89,9 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
           </ul>
         </Section>
 
-        <Section title={partner ? 'Practice dialogue' : 'Expected dialogue'}>
+        <Section title="Expected dialogue">
           <ol className="space-y-2 rounded-3xl bg-muted/60 p-3.5">
-            {scenario.dialogue.map((line, index) => {
+            {mission.dialogue.map((line, index) => {
               const isYou = line.speaker === 'you'
               return (
                 <li key={index} className={cn('flex', isYou ? 'justify-end' : 'justify-start')}>
@@ -131,7 +116,7 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
 
         <Section title="Mission steps">
           <ol className="space-y-3 rounded-3xl border border-border/70 bg-card p-4">
-            {getMissionSteps(mission, activeVenue).map((step, index) => (
+            {getMissionSteps(mission, 'local').map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
                   {index + 1}
@@ -150,7 +135,7 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
             <Reward
               icon={Zap}
               title={`+${mission.xp} XP`}
-              detail={earnedMissionXp ? 'Already earned' : 'For completing the real-world mission'}
+              detail={completed ? 'Already earned' : 'For completing the real-world mission'}
             />
             <Reward
               icon={Bot}
@@ -174,48 +159,12 @@ export function MissionDetailsScreen({ missionId, venue }: { missionId: string; 
           <Bot className="size-4" aria-hidden="true" />
           {practiced ? 'Practice with AI again' : 'Practice with AI'}
         </Link>
-        <Link href={links.complete} className={cta(completed ? 'outline' : 'real')}>
+        <Link href={links.realWorld} className={cta(completed && !mission.partner ? 'outline' : 'real')}>
           <Footprints className="size-4" aria-hidden="true" />
-          {completed ? (partner ? 'View partner coupon' : 'View completed mission') : 'Start Real-World Mission'}
+          {mission.partner ? 'Choose a venue' : completed ? 'View completed mission' : 'Start real-world mission'}
         </Link>
       </ScreenFooter>
     </>
-  )
-}
-
-function VenueChoices({ missionId, localLabel, partner, venue }: {
-  missionId: string; localLabel: string; partner: MissionPartner; venue: MissionVenue
-}) {
-  const options = [
-    { id: 'local', label: localLabel, detail: 'Complete the mission somewhere near you.', icon: MapPin },
-    { id: 'partner', label: partner.name, detail: `${partner.neighborhood} · Visit to unlock a coupon.`, icon: Store },
-  ] as const
-
-  return (
-    <Section title="Where will you practice?">
-      <ul className="space-y-2">
-        {options.map(({ id, label, detail, icon: Icon }) => (
-          <li key={id}>
-            <Link
-              href={getMissionLinks(missionId, id).details}
-              aria-current={id === venue ? 'page' : undefined}
-              scroll={false}
-              className={cn(
-                'flex items-center gap-3 rounded-2xl border p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/40',
-                id === venue ? 'border-primary bg-secondary' : 'border-border/70 bg-card',
-              )}
-            >
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-              <span className="flex-1">
-                <span className="block text-sm font-semibold">{label}</span>
-                <span className="block text-xs leading-relaxed text-muted-foreground">{detail}</span>
-              </span>
-              {id === venue && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Section>
   )
 }
 

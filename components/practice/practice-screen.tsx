@@ -21,7 +21,7 @@ import {
   type Mission,
   type MissionVenue,
 } from '@/lib/data'
-import { hasCompletedRealWorldMission, isUnlocked } from '@/lib/journey'
+import { isUnlocked } from '@/lib/journey'
 import { MAX_PRACTICE_HISTORY_MESSAGES, MAX_PRACTICE_REPLY_LENGTH, type PracticeFeedback } from '@/lib/practice-input'
 import { completePractice, useJourney } from '@/lib/progress'
 
@@ -190,7 +190,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
     setPhase('intro')
   }
 
-  const completed = hasCompletedRealWorldMission(mission, progress, venue)
+  const completed = progress.completed.includes(mission.id)
   const assessments = items.flatMap(({ feedback }) => feedback ? [feedback] : [])
   const strongReplies = assessments.filter(({ rating }) => rating === 'great').length
 
@@ -418,14 +418,14 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
 
         {phase === 'summary' && (
           <>
-            {completed && !scenario.partner ? (
+            {completed && !mission.partner ? (
               <Link href="/roadmap" className={cta('primary')}>
                 See your roadmap
               </Link>
             ) : (
-              <Link href={links.complete} className={cta('real')}>
+              <Link href={links.realWorld} className={cta('real')}>
                 <Footprints className="size-4" aria-hidden="true" />
-                {completed ? 'View partner coupon' : 'Start Real-World Mission'}
+                Try the real-world mission
               </Link>
             )}
             <button type="button" onClick={restart} className={cta('outline')}>

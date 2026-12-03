@@ -633,12 +633,16 @@ export function getMissionScenario(mission: Mission, venue: MissionVenue) {
   }
 }
 
-export function getMissionLinks(missionId: string, venue: MissionVenue) {
+export function getMissionLinks(missionId: string, venue: MissionVenue = 'local') {
   const details = `/missions/${missionId}`
   const practice = `/practice?mission=${missionId}`
-  return venue === 'partner'
-    ? { details: `${details}?venue=partner`, practice: `${practice}&venue=partner`, complete: `${details}/complete?venue=partner` }
-    : { details, practice, complete: `${details}/complete` }
+  const realWorld = `${details}/complete`
+  return {
+    details,
+    practice: venue === 'partner' ? `${practice}&venue=partner` : practice,
+    realWorld,
+    complete: `${realWorld}?venue=${venue}`,
+  }
 }
 
 export function getMissionSteps(mission: Mission, venue: MissionVenue): { title: string; detail: string }[] {

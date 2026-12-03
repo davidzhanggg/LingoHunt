@@ -20,7 +20,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
   const [chosen, setChosen] = useState<Mode | null>(null)
   const mode = chosen ?? (practiced ? 'real' : 'ai')
   const isAi = mode === 'ai'
-  const links = getMissionLinks(mission.id, 'local')
+  const links = getMissionLinks(mission.id)
 
   return (
     <section aria-label="Today's recommended mission" className="space-y-3">
@@ -98,7 +98,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
         </div>
 
         <Link
-          href={isAi ? links.practice : mission.partner ? links.details : links.complete}
+          href={isAi ? links.practice : links.realWorld}
           className={cta(isAi ? 'primary' : 'real', 'mt-5')}
         >
           {isAi ? 'Start AI practice' : mission.partner ? 'Choose a venue' : 'Start real-world mission'}

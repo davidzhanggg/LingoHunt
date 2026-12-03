@@ -100,7 +100,7 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
       <ScreenHeader
         title="Real-world mission"
         subtitle={`${mission.context} · ${mission.difficulty}`}
-        backHref={links.details}
+        backHref={mission.partner ? links.realWorld : links.details}
         action={!progress.completed.includes(mission.id) && <XpChip>+{mission.xp} XP</XpChip>}
       />
 
@@ -240,7 +240,7 @@ function AlreadyCompleted({ mission, venue, proof }: { mission: Mission; venue: 
       <ScreenHeader
         title="Real-world mission"
         subtitle={scenario.title}
-        backHref={links.details}
+        backHref={mission.partner ? links.realWorld : links.details}
       />
       <ScreenBody className={cn('flex flex-col items-center text-center', !partner && !proof && 'justify-center')}>
         <span className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary">
