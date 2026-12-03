@@ -1,6 +1,7 @@
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 export type MissionContext = 'Social' | 'Café' | 'Street' | 'Shop' | 'Restaurant'
 export type AccentId = 'american' | 'british' | 'australian' | 'singaporean'
+export type VoiceProfile = 'feminine' | 'masculine'
 export type MissionIconKey = 'hand' | 'coffee' | 'map-pin' | 'shopping-bag' | 'utensils' | 'receipt'
 export type Rating = 'great' | 'good' | 'basic'
 export type Lines = string | Record<AccentId, string>
@@ -48,7 +49,7 @@ export type Mission = {
   xp: number
   minutes: number
   icon: MissionIconKey
-  persona: { name: string; role: string }
+  persona: { name: string; role: string; voiceProfile: VoiceProfile }
   objectives: string[]
   phrases: { text: string; note: string }[]
   dialogue: { speaker: 'them' | 'you'; text: string }[]
@@ -102,7 +103,7 @@ export const MISSIONS: Mission[] = [
     xp: 40,
     minutes: 5,
     icon: 'hand',
-    persona: { name: 'Sam', role: 'classmate' },
+    persona: { name: 'Sam', role: 'classmate', voiceProfile: 'feminine' },
     objectives: [
       'Say your name and where you are from',
       'Ask one question back',
@@ -168,7 +169,7 @@ export const MISSIONS: Mission[] = [
     xp: 60,
     minutes: 10,
     icon: 'map-pin',
-    persona: { name: 'Jordan', role: 'passer-by' },
+    persona: { name: 'Jordan', role: 'passer-by', voiceProfile: 'feminine' },
     objectives: [
       "Get someone's attention politely",
       'Ask how to get to a specific place',
@@ -270,7 +271,7 @@ export const MISSIONS: Mission[] = [
     xp: 50,
     minutes: 10,
     icon: 'coffee',
-    persona: { name: 'Maya', role: 'counter server' },
+    persona: { name: 'Maya', role: 'counter server', voiceProfile: 'feminine' },
     objectives: [
       'Order a drink or snack by name',
       'Ask one question about the item or request a change',
@@ -384,7 +385,7 @@ export const MISSIONS: Mission[] = [
     xp: 90,
     minutes: 15,
     icon: 'utensils',
-    persona: { name: 'Leo', role: 'restaurant server' },
+    persona: { name: 'Leo', role: 'restaurant server', voiceProfile: 'masculine' },
     objectives: [
       'Ask a staff member to recommend a dish',
       'Share a preference, such as what you like or how spicy you want it',
@@ -454,7 +455,7 @@ export const MISSIONS: Mission[] = [
     xp: 80,
     minutes: 15,
     icon: 'shopping-bag',
-    persona: { name: 'Priya', role: 'store associate' },
+    persona: { name: 'Priya', role: 'store associate', voiceProfile: 'feminine' },
     objectives: [
       'Ask where a product is',
       'Describe what you need without the exact word',
@@ -521,7 +522,7 @@ export const MISSIONS: Mission[] = [
     xp: 150,
     minutes: 20,
     icon: 'receipt',
-    persona: { name: 'Dana', role: 'cashier' },
+    persona: { name: 'Dana', role: 'cashier', voiceProfile: 'feminine' },
     objectives: [
       'Point out the mistake without blaming',
       'Explain what you actually ordered',

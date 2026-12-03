@@ -1,19 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bot, Footprints, Info, Mic, RotateCcw, Send, Square } from 'lucide-react'
 import { XpChip } from '@/components/badges'
 import { cta } from '@/components/cta'
 import { LockedNotice } from '@/components/locked-notice'
 import { AccentSelector } from '@/components/practice/accent-selector'
 import { ChatMessage, TypingIndicator, type ChatItem } from '@/components/practice/chat-message'
+import { usePracticeAudio } from '@/components/practice/use-practice-audio'
 import { useVoiceInput } from '@/components/practice/use-voice-input'
 import { ScreenBody, ScreenFooter, ScreenHeader } from '@/components/screen'
 import { ScreenSkeleton } from '@/components/skeleton'
 import {
   DEFAULT_PRACTICE_MISSION_ID,
-  getAccent,
   getMission,
   getMissionLinks,
   getMissionScenario,
@@ -26,28 +26,6 @@ import { MAX_PRACTICE_HISTORY_MESSAGES, MAX_PRACTICE_REPLY_LENGTH, type Practice
 import { completePractice, useJourney } from '@/lib/progress'
 
 type Phase = 'intro' | 'chat' | 'summary'
-
-const subscribeNever = () => () => {}
-
-function useSpeechSupported() {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function',
-    () => false,
-  )
-}
-
-function speak(text: string, lang: string) {
-  const synth = window.speechSynthesis
-  synth.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = lang
-  const voice = synth
-    .getVoices()
-    .find((candidate) => candidate.lang.replace('_', '-').toLowerCase() === lang.toLowerCase())
-  if (voice) utterance.voice = voice
-  synth.speak(utterance)
-}
 
 export function PracticeScreen({ missionId, venue }: { missionId?: string; venue: MissionVenue }) {
   const { hydrated, xp, recommended } = useJourney()
@@ -69,9 +47,9 @@ export function PracticeScreen({ missionId, venue }: { missionId?: string; venue
 function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionVenue }) {
   const { progress } = useJourney()
   const accent = progress.accent
-  const speechSupported = useSpeechSupported()
   const scenario = getMissionScenario(mission, venue)
   const { persona } = scenario
+  const audio = usePracticeAudio(accent, persona.voiceProfile)
   const links = getMissionLinks(mission.id, venue)
 
   const [phase, setPhase] = useState<Phase>('intro')
@@ -97,7 +75,6 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
 
   useEffect(() => () => {
     replyRequest.current?.abort()
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   }, [])
 
   useEffect(() => {
@@ -107,6 +84,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
   function push(item: Omit<ChatItem, 'id'>) {
     const id = ++nextId.current
     setItems((previous) => [...previous, { ...item, id }])
+    return id
   }
 
   function start() {
@@ -162,11 +140,11 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
     }
 
     push({ kind: 'user', text: clean, feedback })
-    push({ kind: 'ai', text: replyText })
+    const replyId = push({ kind: 'ai', text: replyText })
     setSuggestions(nextSuggestions)
     setDraft('')
     setDraftSpoken(false)
-    if (spoken && speechSupported) speak(replyText, getAccent(accent).lang)
+    if (spoken) void audio.play(replyId, replyText, true)
   }
 
   const replyCount = items.filter(({ kind }) => kind === 'user').length
@@ -174,13 +152,13 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
   function finishPractice() {
     if (phase !== 'chat' || !replyCount || replyRequest.current || voiceBusy || finished.current) return
     finished.current = true
-    if (speechSupported) window.speechSynthesis.cancel()
+    audio.stop()
     setXpGained(completePractice(mission.id).xpGained)
     setPhase('summary')
   }
 
   function restart() {
-    if (speechSupported) window.speechSynthesis.cancel()
+    audio.stop()
     setItems([])
     setSuggestions([])
     setDraft('')
@@ -276,10 +254,12 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
                   item={item}
                   personaName={persona.name}
                   onListen={
-                    speechSupported && !voiceBusy && item.kind === 'ai'
-                      ? () => speak(item.text, getAccent(accent).lang)
+                    !voiceBusy && item.kind === 'ai'
+                      ? () => void audio.play(item.id, item.text)
                       : undefined
                   }
+                  audioLoading={audio.status?.messageId === item.id && audio.status.loading}
+                  audioError={audio.status?.messageId === item.id ? audio.status.error : undefined}
                 />
               ))}
               {pendingReply && (
@@ -382,7 +362,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
                     voice.stop()
                   } else {
                     setReplyError(null)
-                    if (speechSupported) window.speechSynthesis.cancel()
+                    audio.stop()
                     voice.start()
                   }
                 }}
