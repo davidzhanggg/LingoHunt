@@ -28,7 +28,7 @@ export function ResetProgress() {
     >
       <p className="text-sm font-semibold">Reset demo progress?</p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        XP, streak and completed missions go back to the sample starting point.
+        XP and missions return to the sample starting point. Saved coupons and mission proof are cleared.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button

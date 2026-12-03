@@ -8,21 +8,27 @@ import {
   type AccentId,
   type Level,
   type Mission,
+  type MissionVenue,
   type PracticeTurn,
   type Rating,
 } from './data'
+import type { MissionProof } from './mission-proof'
 
 export type Progress = {
   completed: string[]
   practiced: string[]
+  partnerVisits: string[]
+  missionProofs: Record<string, MissionProof>
   streak: number
   lastActiveDay: string | null
   accent: AccentId
 }
 
 export const DEFAULT_PROGRESS: Progress = {
-  completed: ['introduce-yourself'],
-  practiced: ['introduce-yourself'],
+  completed: ['introduce-yourself', 'ask-directions'],
+  practiced: ['introduce-yourself', 'ask-directions'],
+  partnerVisits: [],
+  missionProofs: {},
   streak: 4,
   lastActiveDay: null,
   accent: 'american',
@@ -57,6 +63,17 @@ export function getLevelInfo(xp: number): LevelInfo {
 
 export function isUnlocked(mission: Mission, xp: number): boolean {
   return xp >= getLevel(mission.levelId).xpRequired
+}
+
+export function hasCompletedRealWorldMission(mission: Mission, progress: Progress, venue: MissionVenue = 'local'): boolean {
+  return progress.completed.includes(mission.id) &&
+    (venue !== 'partner' || !mission.partner || progress.partnerVisits.includes(mission.id))
+}
+
+export function getEarnedCoupons(progress: Progress) {
+  return MISSIONS.flatMap((mission) => mission.partner && hasCompletedRealWorldMission(mission, progress, 'partner')
+    ? [{ missionId: mission.id, partner: mission.partner }]
+    : [])
 }
 
 export function getStatus(mission: Mission, progress: Progress, xp: number): MissionStatus {

@@ -8,7 +8,7 @@ import { LockedNotice } from '@/components/locked-notice'
 import { MissionIcon } from '@/components/mission-icon'
 import { ScreenBody, ScreenFooter, ScreenHeader } from '@/components/screen'
 import { ScreenSkeleton } from '@/components/skeleton'
-import { PRACTICE_XP, getMission, getMissionSteps } from '@/lib/data'
+import { PRACTICE_XP, getMission, getMissionLinks, getMissionSteps } from '@/lib/data'
 import { isUnlocked } from '@/lib/journey'
 import { useJourney } from '@/lib/progress'
 import { cn } from '@/lib/utils'
@@ -23,6 +23,7 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
 
   const practiced = progress.practiced.includes(mission.id)
   const completed = progress.completed.includes(mission.id)
+  const links = getMissionLinks(mission.id)
 
   return (
     <>
@@ -115,7 +116,7 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
 
         <Section title="Mission steps">
           <ol className="space-y-3 rounded-3xl border border-border/70 bg-card p-4">
-            {getMissionSteps(mission).map((step, index) => (
+            {getMissionSteps(mission, 'local').map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
                   {index + 1}
@@ -134,7 +135,7 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
             <Reward
               icon={Zap}
               title={`+${mission.xp} XP`}
-              detail={completed ? 'Earned for the real-world mission' : 'For completing the real-world mission'}
+              detail={completed ? 'Already earned' : 'For completing the real-world mission'}
             />
             <Reward
               icon={Bot}
@@ -154,13 +155,13 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
       </ScreenBody>
 
       <ScreenFooter>
-        <Link href={`/practice?mission=${mission.id}`} className={cta('primary')}>
+        <Link href={links.practice} className={cta('primary')}>
           <Bot className="size-4" aria-hidden="true" />
           {practiced ? 'Practice with AI again' : 'Practice with AI'}
         </Link>
-        <Link href={`/missions/${mission.id}/complete`} className={cta(completed ? 'outline' : 'real')}>
+        <Link href={links.realWorld} className={cta(completed && !mission.partner ? 'outline' : 'real')}>
           <Footprints className="size-4" aria-hidden="true" />
-          {completed ? 'View completed mission' : 'Start Real-World Mission'}
+          {mission.partner ? 'Choose a venue' : completed ? 'View completed mission' : 'Start real-world mission'}
         </Link>
       </ScreenFooter>
     </>
