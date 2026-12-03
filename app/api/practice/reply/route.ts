@@ -1,7 +1,7 @@
 import { ApiError, ThinkingLevel } from '@google/genai'
 import { z } from 'zod'
 import { ACCENTS, getAccent, getMission, getMissionScenario } from '@/lib/data'
-import { MAX_PRACTICE_HISTORY_MESSAGES, MAX_PRACTICE_REPLY_LENGTH, type PracticeFeedback } from '@/lib/practice-input'
+import { MAX_PRACTICE_AI_TEXT_LENGTH, MAX_PRACTICE_HISTORY_MESSAGES, MAX_PRACTICE_REPLY_LENGTH, type PracticeFeedback } from '@/lib/practice-input'
 import { geminiModel, getGemini } from '@/lib/server/gemini'
 
 const replyRequest = z.object({
@@ -9,13 +9,13 @@ const replyRequest = z.object({
   venue: z.enum(['local', 'partner']).default('local'),
   accent: z.enum(ACCENTS.map((accent) => accent.id)),
   messages: z.array(z.discriminatedUnion('role', [
-    z.object({ role: z.literal('model'), text: z.string().trim().min(1).max(4000) }),
+    z.object({ role: z.literal('model'), text: z.string().trim().min(1).max(MAX_PRACTICE_AI_TEXT_LENGTH) }),
     z.object({ role: z.literal('user'), text: z.string().trim().min(1).max(MAX_PRACTICE_REPLY_LENGTH) }),
   ])).min(2).max(MAX_PRACTICE_HISTORY_MESSAGES),
 })
 
 const replyOutput = z.object({
-  reply: z.string().trim().min(1).max(4000),
+  reply: z.string().trim().min(1).max(MAX_PRACTICE_AI_TEXT_LENGTH),
   suggestions: z.array(z.string().trim().min(1).max(160)).max(3).catch([]),
   feedback: z.object({
     rating: z.enum(['great', 'good', 'basic']),

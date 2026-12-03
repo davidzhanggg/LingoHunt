@@ -47,10 +47,14 @@ export function ChatMessage({
   item,
   personaName,
   onListen,
+  audioLoading,
+  audioError,
 }: {
   item: ChatItem
   personaName: string
   onListen?: () => void
+  audioLoading?: boolean
+  audioError?: string
 }) {
   const isUser = item.kind === 'user'
 
@@ -78,12 +82,14 @@ export function ChatMessage({
         <button
           type="button"
           onClick={onListen}
-          className="ml-1 mt-1 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-primary outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/40"
+          disabled={audioLoading}
+          className="ml-1 mt-1 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-primary outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-60"
         >
           <Volume2 className="size-3.5" aria-hidden="true" />
-          Listen
+          {audioLoading ? 'Loading audio…' : 'Listen'}
         </button>
       )}
+      {audioError && <p role="status" className="ml-3 text-xs text-muted-foreground">{audioError}</p>}
       {isUser && item.feedback !== undefined && (
         <div className="mt-3 w-full"><FeedbackCard feedback={item.feedback} /></div>
       )}
