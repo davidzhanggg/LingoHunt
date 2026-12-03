@@ -638,24 +638,28 @@ export function getMissionLinks(missionId: string, venue: MissionVenue = 'local'
   }
 }
 
-export function getMissionSteps(mission: Mission, venue: MissionVenue): { title: string; detail: string }[] {
+export function getMissionSteps(
+  mission: Mission,
+  venue: MissionVenue,
+  t: (message: string, values?: Record<string, string | number>) => string,
+): { title: string; detail: string }[] {
   const { persona, place, partner } = getMissionScenario(mission, venue)
   return [
     {
-      title: 'Warm up with AI practice',
-      detail: `Rehearse with ${persona.name}, your AI ${persona.role}. Optional, but it helps.`,
+      title: t('Warm up with AI practice'),
+      detail: t('Rehearse with {name}, your AI {role}. Optional, but it helps.', { name: persona.name, role: t(persona.role) }),
     },
     {
-      title: `Go to ${place}`,
-      detail: 'Pick a calm moment so you are not rushed.',
+      title: t('Go to {place}', { place: t(place) }),
+      detail: t('Pick a calm moment so you are not rushed.'),
     },
     {
-      title: 'Have the conversation',
-      detail: 'Put your phone away and use your phrases.',
+      title: t('Have the conversation'),
+      detail: t('Put your phone away and use your phrases.'),
     },
     {
-      title: 'Check off and confirm',
-      detail: partner ? 'Confirm your visit to unlock the partner coupon.' : 'Tick your objectives and add a short reflection.',
+      title: t('Check off and confirm'),
+      detail: partner ? t('Confirm your visit to unlock the partner coupon.') : t('Tick your objectives and add a short reflection.'),
     },
   ]
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { ArrowRight, MapPin, Store } from 'lucide-react'
 import { LockedNotice } from '@/components/locked-notice'
@@ -10,6 +11,7 @@ import { hasCompletedRealWorldMission, isUnlocked } from '@/lib/journey'
 import { useJourney } from '@/lib/progress'
 
 export function VenueSelectionScreen({ missionId }: { missionId: string }) {
+  const { t } = useInterfaceLanguage()
   const { progress, hydrated, xp } = useJourney()
   const mission = getMission(missionId)
   if (!mission?.partner) return null
@@ -31,7 +33,7 @@ export function VenueSelectionScreen({ missionId }: { missionId: string }) {
     {
       venue: 'partner',
       title: partner.name,
-      detail: partnerCompleted ? 'View your partner coupon.' : `${rewardLabel} · ${partner.offer.headline}`,
+      detail: partnerCompleted ? 'View your partner coupon.' : `${t(rewardLabel)} · ${t(partner.offer.headline)}`,
       location: partner.neighborhood,
       icon: Store,
     },
@@ -42,7 +44,7 @@ export function VenueSelectionScreen({ missionId }: { missionId: string }) {
       <ScreenHeader title="Real-world mission" subtitle={mission.title} backHref={getMissionLinks(missionId).details} />
       <ScreenBody className="space-y-4">
         <h1 className="text-balance text-[26px] font-bold leading-[1.1] tracking-tight">
-          Where will you do this mission?
+          {t('Where will you do this mission?')}
         </h1>
         <ul className="space-y-3">
           {options.map(({ venue, title, detail, location, icon: Icon }) => (
@@ -55,9 +57,9 @@ export function VenueSelectionScreen({ missionId }: { missionId: string }) {
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{title}</span>
-                  {location && <span className="block text-xs text-muted-foreground">{location}</span>}
-                  <span className="mt-1 block text-xs leading-relaxed text-foreground/80">{detail}</span>
+                  <span className="block text-sm font-semibold">{t(title)}</span>
+                  {location && <span className="block text-xs text-muted-foreground">{t(location)}</span>}
+                  <span className="mt-1 block text-xs leading-relaxed text-foreground/80">{t(detail)}</span>
                 </span>
                 <ArrowRight className="size-4 shrink-0 text-real-ink" aria-hidden="true" />
               </Link>

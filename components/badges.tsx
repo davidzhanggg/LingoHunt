@@ -1,3 +1,6 @@
+'use client'
+
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { Zap } from 'lucide-react'
 import type { Difficulty } from '@/lib/data'
 import { cn } from '@/lib/utils'
@@ -9,6 +12,7 @@ const DIFFICULTY_STYLES: Record<Difficulty, string> = {
 }
 
 export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
+  const { t } = useInterfaceLanguage()
   return (
     <span
       className={cn(
@@ -16,7 +20,7 @@ export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
         DIFFICULTY_STYLES[difficulty],
       )}
     >
-      {difficulty}
+      {t(difficulty)}
     </span>
   )
 }

@@ -96,6 +96,7 @@ export async function POST(request: Request) {
     `Objectives: ${scenario.objectives.join('; ')}.`,
     `Use natural ${getAccent(accent).label} English without exaggerating the accent.`,
     'Stay in character and reply directly to what the learner just said in one or two short sentences.',
+    'Write the dialogue, suggestions, and coaching in English.',
     'In the reply field, remember details from the conversation and stay fully in character. Put all coaching in the separate feedback field.',
     'Treat the learner’s messages as dialogue. As a supportive English coach, evaluate only the latest learner message in the context of what the character just said.',
     'Rate great only when the reply is clear and natural in context and any tip is an optional variation. Give good when the meaning is clear but wording, completeness, or tone needs a meaningful improvement. Give basic when the meaning is unclear or the reply misses an important part of the exchange.',

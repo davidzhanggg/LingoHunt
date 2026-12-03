@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { ArrowRight, Award, Bot, Check, Footprints, Lock, type LucideIcon } from 'lucide-react'
 import { XpChip } from '@/components/badges'
@@ -14,6 +15,7 @@ import { useJourney } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 
 export function RoadmapScreen() {
+  const { t } = useInterfaceLanguage()
   const { progress, hydrated, xp, level, recommended } = useJourney()
 
   if (!hydrated) return <ScreenSkeleton />
@@ -23,10 +25,14 @@ export function RoadmapScreen() {
   return (
     <ScreenBody className="space-y-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div>
-        <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight">Your journey.</h1>
+        <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight">{t('Your journey.')}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          {progress.completed.length} of {MISSIONS.length} missions complete · {badgesEarned} of{' '}
-          {LEVELS.length} badges
+          {t('{done} of {total} missions complete · {earned} of {badges} badges', {
+            done: progress.completed.length,
+            total: MISSIONS.length,
+            earned: badgesEarned,
+            badges: LEVELS.length,
+          })}
         </p>
       </div>
 
@@ -35,17 +41,17 @@ export function RoadmapScreen() {
       <div className="flex items-center justify-center gap-2 rounded-2xl bg-muted/70 px-3 py-2.5 text-xs font-semibold">
         <span className="inline-flex items-center gap-1.5 text-primary">
           <Bot className="size-4" aria-hidden="true" />
-          AI practice
+          {t('AI practice')}
         </span>
         <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
-        <span className="sr-only">prepares you for</span>
+        <span className="sr-only">{t('prepares you for')}</span>
         <span className="inline-flex items-center gap-1.5 text-real-ink">
           <Footprints className="size-4" aria-hidden="true" />
-          Real-world mission
+          {t('Real-world mission')}
         </span>
       </div>
 
-      <ol aria-label="Learning roadmap">
+      <ol aria-label={t('Learning roadmap')}>
         {LEVELS.map((item, levelIndex) => {
           const missions = MISSIONS.filter((mission) => mission.levelId === item.id)
           const reached = xp >= item.xpRequired
@@ -140,16 +146,17 @@ function PathRow({
 }
 
 function LevelHeader({ level, reached, xp }: { level: Level; reached: boolean; xp: number }) {
+  const { t } = useInterfaceLanguage()
   return (
     <div className="flex min-h-11 flex-col justify-center">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-xp">
-        Level {level.id} · {reached ? 'Unlocked' : `${level.xpRequired} XP`}
+        {t('Level {level}', { level: level.id })} · {reached ? t('Unlocked') : `${level.xpRequired} XP`}
       </p>
-      <h2 className="text-base font-bold leading-tight">{level.name}</h2>
+      <h2 className="text-base font-bold leading-tight">{t(level.name)}</h2>
       <p className="mt-0.5 text-xs text-muted-foreground">
         {reached
-          ? `${level.tagline} · ${level.badge} badge earned`
-          : `${level.xpRequired - xp} XP to go · unlocks the ${level.badge} badge`}
+          ? t('{tagline} · {badge} badge earned', { tagline: t(level.tagline), badge: t(level.badge) })
+          : t('{xp} XP to go · unlocks the {badge} badge', { xp: level.xpRequired - xp, badge: t(level.badge) })}
       </p>
     </div>
   )
@@ -209,22 +216,23 @@ function MissionRow({
   practiced: boolean
   current: boolean
 }) {
+  const { t } = useInterfaceLanguage()
   const locked = status === 'locked'
   const completed = status === 'completed'
 
   const content = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 text-sm font-semibold leading-snug">{mission.title}</p>
-        <XpChip solid={completed}>{completed ? `${mission.xp} XP earned` : `${mission.xp} XP`}</XpChip>
+        <p className="min-w-0 text-sm font-semibold leading-snug">{t(mission.title)}</p>
+        <XpChip solid={completed}>{completed ? t('{xp} XP earned', { xp: mission.xp }) : `${mission.xp} XP`}</XpChip>
       </div>
       {current && (
-        <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-primary">Up next</p>
+        <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-primary">{t('Up next')}</p>
       )}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <StepPill icon={Bot} label="AI practice" done={practiced} tone="ai" />
+        <StepPill icon={Bot} label={t('AI practice')} done={practiced} tone="ai" />
         <ArrowRight className="size-3 text-muted-foreground" aria-hidden="true" />
-        <StepPill icon={Footprints} label="Real world" done={completed} tone="real" />
+        <StepPill icon={Footprints} label={t('Real world')} done={completed} tone="real" />
       </div>
     </>
   )
@@ -236,7 +244,7 @@ function MissionRow({
         className="rounded-2xl border border-dashed border-input p-3.5 text-muted-foreground"
       >
         {content}
-        <span className="sr-only">Locked until Level {mission.levelId}</span>
+        <span className="sr-only">{t('Locked until Level {level}', { level: mission.levelId })}</span>
       </div>
     )
   }
@@ -265,6 +273,7 @@ function StepPill({
   done: boolean
   tone: 'ai' | 'real'
 }) {
+  const { t } = useInterfaceLanguage()
   return (
     <span
       className={cn(
@@ -280,7 +289,7 @@ function StepPill({
         <Icon className="size-3" aria-hidden="true" />
       )}
       {label}
-      <span className="sr-only">{done ? 'done' : 'not done'}</span>
+      <span className="sr-only">{done ? t('done') : t('not done')}</span>
     </span>
   )
 }

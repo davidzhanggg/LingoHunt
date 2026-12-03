@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { House, MessagesSquare, Route, Target, type LucideIcon } from 'lucide-react'
@@ -13,11 +14,12 @@ const TABS: { href: string; label: string; icon: LucideIcon; prefix: string }[] 
 ]
 
 export function BottomNav() {
+  const { t } = useInterfaceLanguage()
   const pathname = usePathname()
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t('Primary')}
       className="shrink-0 border-t border-border bg-card px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <ul className="grid grid-cols-4">
@@ -46,7 +48,7 @@ export function BottomNav() {
                     active ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
                   )}
                 >
-                  {label}
+                  {t(label)}
                 </span>
               </Link>
             </li>

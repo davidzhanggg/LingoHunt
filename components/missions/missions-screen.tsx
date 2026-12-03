@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Check, ChevronRight, CircleCheck, Lock } from 'lucide-react'
@@ -26,6 +27,7 @@ const DIFFICULTY_OPTIONS: DifficultyFilter[] = ['All', ...DIFFICULTIES]
 const CONTEXT_OPTIONS: ContextFilter[] = ['All', ...CONTEXTS]
 
 export function MissionsScreen() {
+  const { t } = useInterfaceLanguage()
   const { progress, hydrated, xp } = useJourney()
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('All')
   const [context, setContext] = useState<ContextFilter>('All')
@@ -41,9 +43,9 @@ export function MissionsScreen() {
   return (
     <ScreenBody className="space-y-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
       <div>
-        <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight">Missions.</h1>
+        <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight">{t('Missions.')}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          {progress.completed.length} of {MISSIONS.length} complete. Pick one that fits your day.
+          {t('{done} of {total} complete. Pick one that fits your day.', { done: progress.completed.length, total: MISSIONS.length })}
         </p>
       </div>
 
@@ -54,7 +56,7 @@ export function MissionsScreen() {
 
       {missions.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border p-6 text-center">
-          <p className="text-sm font-semibold">No missions match these filters.</p>
+          <p className="text-sm font-semibold">{t('No missions match these filters.')}</p>
           <button
             type="button"
             onClick={() => {
@@ -63,7 +65,7 @@ export function MissionsScreen() {
             }}
             className="mt-3 h-10 rounded-full bg-secondary px-4 text-sm font-semibold text-secondary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           >
-            Clear filters
+            {t('Clear filters')}
           </button>
         </div>
       ) : (
@@ -88,14 +90,15 @@ function FilterRow<T extends string>({
   value: T
   onChange: (value: T) => void
 }) {
+  const { t } = useInterfaceLanguage()
   return (
     <div>
       <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
+        {t(label)}
       </p>
       <div
         role="group"
-        aria-label={`Filter by ${label.toLowerCase()}`}
+        aria-label={t('Filter by {label}', { label: t(label).toLowerCase() })}
         className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5"
       >
         {options.map((option) => (
@@ -111,7 +114,7 @@ function FilterRow<T extends string>({
                 : 'border-border bg-card text-foreground hover:bg-muted',
             )}
           >
-            {option}
+            {t(option)}
           </button>
         ))}
       </div>
@@ -120,6 +123,7 @@ function FilterRow<T extends string>({
 }
 
 function MissionCard({ mission, status }: { mission: Mission; status: MissionStatus }) {
+  const { t } = useInterfaceLanguage()
   const locked = status === 'locked'
   const completed = status === 'completed'
 
@@ -140,9 +144,9 @@ function MissionCard({ mission, status }: { mission: Mission; status: MissionSta
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold leading-snug">{mission.title}</span>
+        <span className="block text-[15px] font-semibold leading-snug">{t(mission.title)}</span>
         <span className="mt-0.5 block text-xs text-muted-foreground">
-          {mission.context} · {mission.minutes} min
+          {t(mission.context)} · {mission.minutes} min
         </span>
         {mission.partner && (
           <span className="mt-1 block text-xs font-semibold text-real-ink">{mission.partner.name}</span>
@@ -153,17 +157,17 @@ function MissionCard({ mission, status }: { mission: Mission; status: MissionSta
           {completed && (
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-secondary-foreground">
               <Check className="size-3" aria-hidden="true" />
-              Completed
+              {t('Completed')}
             </span>
           )}
           {status === 'practiced' && (
             <span className="rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-              Practiced
+              {t('Practiced')}
             </span>
           )}
           {locked && (
             <span className="rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-              Unlocks at Level {mission.levelId}
+              {t('Unlocks at Level {level}', { level: mission.levelId })}
             </span>
           )}
         </span>

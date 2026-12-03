@@ -1,3 +1,6 @@
+'use client'
+
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { ChevronDown, Ticket } from 'lucide-react'
 import type { MissionPartner } from '@/lib/data'
 import { cn } from '@/lib/utils'
@@ -10,6 +13,7 @@ const themes = {
 const front = 'relative isolate overflow-hidden bg-(--coupon-ink) text-(--coupon-paper)'
 
 export function PartnerCoupon({ partner, saved = false }: { partner: MissionPartner; saved?: boolean }) {
+  const { t } = useInterfaceLanguage()
   const { headline, redemptionInstructions, theme = 'plum' } = partner.offer
   const card = cn('w-full overflow-hidden rounded-[1.75rem] text-left shadow-md', themes[theme])
   const decoration = (
@@ -21,7 +25,7 @@ export function PartnerCoupon({ partner, saved = false }: { partner: MissionPart
       <span aria-hidden="true" className="absolute -right-2.5 -top-2.5 size-5 rounded-full bg-background" />
       <p className="text-xs font-semibold">{partner.address}</p>
       <p className="mt-1 text-xs leading-relaxed">
-        {redemptionInstructions ?? 'Sample offer for the LingoHunt demo.'}
+        {t(redemptionInstructions ?? 'Sample offer for the LingoHunt demo.')}
       </p>
     </div>
   )
@@ -39,7 +43,7 @@ export function PartnerCoupon({ partner, saved = false }: { partner: MissionPart
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold leading-snug">{partner.name}</span>
-            <span className="mt-0.5 block font-serif text-2xl font-bold leading-tight text-(--coupon-accent)">{headline}</span>
+            <span className="mt-0.5 block font-serif text-2xl font-bold leading-tight text-(--coupon-accent)">{t(headline)}</span>
           </span>
           <ChevronDown className="mt-2.5 size-4 shrink-0 text-(--coupon-accent) group-open:rotate-180 motion-safe:transition-transform" aria-hidden="true" />
         </summary>
@@ -49,17 +53,17 @@ export function PartnerCoupon({ partner, saved = false }: { partner: MissionPart
   }
 
   return (
-    <section aria-label={`${partner.name} coupon`} className={card}>
+    <section aria-label={t('{partner} coupon', { partner: partner.name })} className={card}>
       <div className={cn(front, 'px-5 pb-5 pt-4.5')}>
         {decoration}
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-(--coupon-accent)">
-            Coupon unlocked
+            {t('Coupon unlocked')}
           </p>
           <Ticket className="size-5 text-(--coupon-accent)" aria-hidden="true" />
         </div>
         <h2 className="mt-2 font-serif text-[clamp(2.75rem,13vw,4rem)] font-bold leading-none tracking-tight">
-          {headline}
+          {t(headline)}
         </h2>
         <p className="mt-2 text-[15px] font-semibold">{partner.name}</p>
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Check, CircleCheck, Info, LoaderCircle } from 'lucide-react'
@@ -24,6 +25,7 @@ import { cn } from '@/lib/utils'
 type Phase = 'checklist' | 'saving' | 'done'
 
 export function RealWorldScreen({ missionId, venue }: { missionId: string; venue: MissionVenue }) {
+  const { t } = useInterfaceLanguage()
   const { progress, hydrated, xp } = useJourney()
   const mission = getMission(missionId)
 
@@ -99,7 +101,7 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
     <>
       <ScreenHeader
         title="Real-world mission"
-        subtitle={`${mission.context} · ${mission.difficulty}`}
+        subtitle={`${t(mission.context)} · ${t(mission.difficulty)}`}
         backHref={mission.partner ? links.realWorld : links.details}
         action={!progress.completed.includes(mission.id) && <XpChip>+{mission.xp} XP</XpChip>}
       />
@@ -107,12 +109,12 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
       <ScreenBody className="space-y-4">
         <div>
           <h1 className="text-balance text-[26px] font-bold leading-[1.1] tracking-tight">
-            {scenario.title}
+            {t(scenario.title)}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {partner
-              ? partner.visitInstructions
-              : `Head to ${scenario.place}, put your phone away and have the conversation. Then come back and tick off what you did.`}
+              ? t(partner.visitInstructions)
+              : t('Head to {place}, put your phone away and have the conversation. Then come back and tick off what you did.', { place: t(scenario.place) })}
           </p>
         </div>
 
@@ -120,9 +122,9 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
 
         <section className="rounded-3xl border border-border/70 bg-card p-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold">Mission checklist</h2>
+            <h2 className="text-sm font-semibold">{t('Mission checklist')}</h2>
             <span aria-live="polite" className="text-xs font-semibold text-real-ink">
-              {checked.length} of {total} done
+              {t('{checked} of {total} done', { checked: checked.length, total })}
             </span>
           </div>
           <ul className="mt-3 space-y-2">
@@ -152,7 +154,7 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
                     >
                       {isChecked && <Check className="size-3.5" strokeWidth={3} />}
                     </span>
-                    <span className="text-sm font-medium leading-snug">{objective}</span>
+                    <span className="text-sm font-medium leading-snug">{t(objective)}</span>
                   </label>
                 </li>
               )
@@ -180,8 +182,8 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
           <Info className="mt-0.5 size-4 shrink-0 text-xp" aria-hidden="true" />
           <span>
             {partner
-              ? 'Staff verify your visit. Optional attachments are saved on this device.'
-              : 'Your reflection and optional attachment are saved on this device. Completion is self-reported.'}
+              ? t('Staff verify your visit. Optional attachments are saved on this device.')
+              : t('Your reflection and optional attachment are saved on this device. Completion is self-reported.')}
           </span>
         </p>
 
@@ -191,7 +193,7 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
             className="flex items-center justify-center gap-2 rounded-2xl py-2 text-xs font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <Bot className="size-4" aria-hidden="true" />
-            Not ready yet? Practice with AI first
+            {t('Not ready yet? Practice with AI first')}
           </Link>
         )}
       </ScreenBody>
@@ -207,30 +209,31 @@ export function RealWorldScreen({ missionId, venue }: { missionId: string; venue
           {saving ? (
             <>
               <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-              Saving your mission…
+              {t('Saving your mission…')}
             </>
           ) : (
-            'Complete Mission'
+            t('Complete Mission')
           )}
         </button>
         {!allChecked && (
           <p className="text-center text-xs text-muted-foreground">
-            Tick all {total} checklist items to confirm.
+            {t('Tick all {total} checklist items to confirm.', { total })}
           </p>
         )}
         {allChecked && !partner && !hasReflection && (
-          <p className="text-center text-xs text-muted-foreground">Add your reflection to complete the mission.</p>
+          <p className="text-center text-xs text-muted-foreground">{t('Add your reflection to complete the mission.')}</p>
         )}
         {allChecked && partner && !verificationCode && (
-          <p className="text-center text-xs text-muted-foreground">Get staff confirmation to complete the mission.</p>
+          <p className="text-center text-xs text-muted-foreground">{t('Get staff confirmation to complete the mission.')}</p>
         )}
-        {saveError && <p role="alert" className="text-center text-xs text-foreground">{saveError}</p>}
+        {saveError && <p role="alert" className="text-center text-xs text-foreground">{t(saveError)}</p>}
       </ScreenFooter>
     </>
   )
 }
 
 function AlreadyCompleted({ mission, venue, proof }: { mission: Mission; venue: MissionVenue; proof?: MissionProof }) {
+  const { t } = useInterfaceLanguage()
   const scenario = getMissionScenario(mission, venue)
   const { partner } = scenario
   const links = getMissionLinks(mission.id, venue)
@@ -246,19 +249,19 @@ function AlreadyCompleted({ mission, venue, proof }: { mission: Mission; venue: 
         <span className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary">
           <CircleCheck className="size-8" aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight">Mission completed.</h1>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight">{t('Mission completed.')}</h1>
         <p className="mt-2 max-w-[28ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-          You already earned {mission.xp} XP for {mission.title}. Missions award XP once.
+          {t('You already earned {xp} XP for {mission}. Missions award XP once.', { xp: mission.xp, mission: t(mission.title) })}
         </p>
         {partner && <div className="mt-5 w-full"><PartnerCoupon partner={partner} /></div>}
         {proof && <div className="mt-5 w-full"><SavedMissionProof missionId={mission.id} proof={proof} /></div>}
       </ScreenBody>
       <ScreenFooter>
         <Link href={partner ? '/coupons' : '/roadmap'} className={cta('primary')}>
-          {partner ? 'View my coupons' : 'See your roadmap'}
+          {partner ? t('View my coupons') : t('See your roadmap')}
         </Link>
         <Link href={links.practice} className={cta('outline')}>
-          Practice with AI again
+          {t('Practice with AI again')}
         </Link>
       </ScreenFooter>
     </>

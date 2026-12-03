@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { useState } from 'react'
 import { ArrowRight, Bot, Footprints, type LucideIcon } from 'lucide-react'
@@ -17,16 +18,17 @@ const MODES: { id: Mode; label: string; icon: LucideIcon }[] = [
 ]
 
 export function TodayMissionCard({ mission, practiced }: { mission: Mission; practiced: boolean }) {
+  const { t } = useInterfaceLanguage()
   const [chosen, setChosen] = useState<Mode | null>(null)
   const mode = chosen ?? (practiced ? 'real' : 'ai')
   const isAi = mode === 'ai'
   const links = getMissionLinks(mission.id)
 
   return (
-    <section aria-label="Today's recommended mission" className="space-y-3">
+    <section aria-label={t("Today's recommended mission")} className="space-y-3">
       <div
         role="group"
-        aria-label="Choose how to continue"
+        aria-label={t('Choose how to continue')}
         className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1"
       >
         {MODES.map(({ id, label, icon: Icon }) => (
@@ -41,7 +43,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
             )}
           >
             <Icon className="size-4" aria-hidden="true" />
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -59,7 +61,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
               isAi ? 'text-secondary-foreground' : 'text-real-ink',
             )}
           >
-            Today’s mission
+            {t('Today’s mission')}
           </p>
           <XpChip className="bg-card">+{isAi ? PRACTICE_XP : mission.xp} XP</XpChip>
         </div>
@@ -67,16 +69,16 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
         <div className="mt-3 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-balance text-[22px] font-bold leading-tight tracking-tight">
-              {mission.title}
+              {t(mission.title)}
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-foreground/75">
               {isAi
-                ? `Rehearse with ${mission.persona.name}, your AI ${mission.persona.role}.`
-                : `Try it in person at ${mission.place}.`}
+                ? t('Rehearse with {name}, your AI {role}.', { name: mission.persona.name, role: t(mission.persona.role) })
+                : t('Try it in person at {place}.', { place: t(mission.place) })}
             </p>
             {!isAi && mission.partner && (
               <p className="mt-2 text-xs font-semibold text-foreground/75">
-                Partner option · {mission.partner.name}
+                {t('Partner option · {partner}', { partner: mission.partner.name })}
               </p>
             )}
           </div>
@@ -93,7 +95,7 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <DifficultyBadge difficulty={mission.difficulty} />
           <span className="rounded-full bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground/80">
-            {practiced ? 'AI practice done' : `${mission.minutes} min`}
+            {practiced ? t('AI practice done') : `${mission.minutes} min`}
           </span>
         </div>
 
@@ -101,14 +103,14 @@ export function TodayMissionCard({ mission, practiced }: { mission: Mission; pra
           href={isAi ? links.practice : links.realWorld}
           className={cta(isAi ? 'primary' : 'real', 'mt-5')}
         >
-          {isAi ? 'Start AI practice' : mission.partner ? 'Choose a venue' : 'Start real-world mission'}
+          {isAi ? t('Start AI practice') : mission.partner ? t('Choose a venue') : t('Start real-world mission')}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         <Link
           href={links.details}
           className="mx-auto mt-3 flex w-fit rounded-full px-2 py-1 text-xs font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40"
         >
-          View mission details
+          {t('View mission details')}
         </Link>
       </div>
     </section>

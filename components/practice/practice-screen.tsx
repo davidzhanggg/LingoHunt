@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Footprints, Info, Mic, RotateCcw, Send, Square } from 'lucide-react'
@@ -45,6 +46,7 @@ export function PracticeScreen({ missionId, venue }: { missionId?: string; venue
 }
 
 function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionVenue }) {
+  const { t } = useInterfaceLanguage()
   const { progress } = useJourney()
   const accent = progress.accent
   const scenario = getMissionScenario(mission, venue)
@@ -178,8 +180,8 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
         title={scenario.title}
         subtitle={
           phase === 'chat'
-            ? `Turn ${replyCount + 1} · ${persona.name}`
-            : `AI practice · ${persona.name}, ${persona.role}`
+            ? t('Turn {turn} · {name}', { turn: replyCount + 1, name: persona.name })
+            : t('AI practice · {name}, {role}', { name: persona.name, role: t(persona.role) })
         }
         backHref={links.details}
         action={
@@ -190,14 +192,14 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
               disabled={!replyCount || typing || voiceBusy}
               className="flex min-h-9 shrink-0 items-center rounded-full bg-secondary px-3 text-xs font-semibold text-secondary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50"
             >
-              Finish practice
+              {t('Finish practice')}
             </button>
           ) : (
             <Link
               href="/missions"
               className="flex h-8 shrink-0 items-center rounded-full bg-secondary px-3 text-xs font-semibold text-secondary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
             >
-              Change
+              {t('Change')}
             </Link>
           )
         }
@@ -216,22 +218,22 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
                 {persona.name.charAt(0)}
               </span>
               <h1 className="mt-4 text-2xl font-bold tracking-tight">
-                {persona.name} · AI {persona.role}
+                {t('{name} · AI {role}', { name: persona.name, role: t(persona.role) })}
               </h1>
               <p className="mt-1.5 max-w-[30ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-                {scenario.summary}
+                {t(scenario.summary)}
               </p>
             </div>
 
             <section className="rounded-3xl border border-border/70 bg-card p-4">
-              <h2 className="text-sm font-semibold">In this conversation</h2>
+              <h2 className="text-sm font-semibold">{t('In this conversation')}</h2>
               <ol className="mt-3 space-y-2.5">
                 {scenario.practiceGoals.map((goal, index) => (
                   <li key={goal} className="flex items-center gap-3 text-sm leading-snug">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-secondary-foreground">
                       {index + 1}
                     </span>
-                    {goal}
+                    {t(goal)}
                   </li>
                 ))}
               </ol>
@@ -240,8 +242,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
             <p className="flex gap-2 rounded-2xl bg-accent p-3.5 text-xs leading-relaxed text-accent-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-xp" aria-hidden="true" />
               <span>
-                Speak or type your replies. Voice clips go to Gemini for transcription, and you can
-                review the transcript before you send it. When you’ve covered your goals or want to stop, tap Finish practice.
+                {t('Speak or type your replies. Voice clips go to Gemini for transcription, and you can review the transcript before you send it. When you’ve covered your goals or want to stop, tap Finish practice.')}
               </span>
             </p>
           </>
@@ -272,24 +273,24 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
               <section className="rounded-3xl bg-secondary p-5 duration-500 animate-in fade-in zoom-in-95">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
-                    Practice complete
+                    {t('Practice complete')}
                   </p>
                   <XpChip solid={xpGained > 0} className={xpGained > 0 ? undefined : 'bg-card'}>
-                    {xpGained > 0 ? `+${xpGained} XP` : 'XP already earned'}
+                    {xpGained > 0 ? `+${xpGained} XP` : t('XP already earned')}
                   </XpChip>
                 </div>
                 {assessments.length > 0 && (
                   <p className="mt-3 text-sm font-medium text-secondary-foreground">
-                    <span className="text-2xl font-bold text-primary">{strongReplies} of {assessments.length}</span>{' '}
-                    assessed {assessments.length === 1 ? 'reply was' : 'replies were'} strong
+                    <span className="text-2xl font-bold text-primary">{t('{strong} of {total}', { strong: strongReplies, total: assessments.length })}</span>{' '}
+                    {assessments.length === 1 ? t('assessed reply was strong') : t('assessed replies were strong')}
                   </p>
                 )}
-                <h2 className="mt-4 text-sm font-semibold">Phrases to take with you</h2>
+                <h2 className="mt-4 text-sm font-semibold">{t('Phrases to take with you')}</h2>
                 <ul className="mt-2 space-y-2">
                   {scenario.phrases.map(({ text, note }) => (
                     <li key={text} className="rounded-2xl bg-card px-3.5 py-2.5">
-                      <p className="text-[13px] font-semibold leading-snug">“{text}”</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+                      <p lang="en" className="text-[13px] font-semibold leading-snug">“{text}”</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{t(note)}</p>
                     </li>
                   ))}
                 </ul>
@@ -304,14 +305,14 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
         {phase === 'intro' && (
           <button type="button" onClick={start} className={cta('primary')}>
             <Bot className="size-4" aria-hidden="true" />
-            Start conversation
+            {t('Start conversation')}
           </button>
         )}
 
         {phase === 'chat' && (
           <>
             {suggestions.length > 0 && (
-              <div role="group" aria-label="Suggested replies" className="space-y-1.5">
+              <div role="group" aria-label={t('Suggested replies')} className="space-y-1.5">
                 {suggestions.map((suggestion) => (
                   <button
                     key={suggestion}
@@ -320,7 +321,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
                     onClick={() => reply(suggestion)}
                     className="w-full rounded-2xl border border-border bg-card px-3.5 py-2.5 text-left text-[13px] font-medium leading-snug outline-none transition-all hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
                   >
-                    {suggestion}
+                    <span lang="en">{suggestion}</span>
                   </button>
                 ))}
               </div>
@@ -333,7 +334,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
               }}
             >
               <label htmlFor="practice-reply" className="sr-only">
-                Type your own reply
+                {t('Type your own reply')}
               </label>
               <input
                 id="practice-reply"
@@ -348,14 +349,14 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault()
                 }}
-                placeholder="Or type your own reply"
+                placeholder={t('Or type your own reply')}
                 autoComplete="off"
                 enterKeyHint="send"
                 className="h-12 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 text-base outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/30"
               />
               <button
                 type="button"
-                aria-label={voice.status === 'recording' ? 'Stop recording' : 'Record reply'}
+                aria-label={voice.status === 'recording' ? t('Stop recording') : t('Record reply')}
                 disabled={typing || (voiceBusy && voice.status !== 'recording')}
                 onClick={() => {
                   if (voice.status === 'recording') {
@@ -374,7 +375,7 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
               </button>
               <button
                 type="submit"
-                aria-label={replyError ? 'Retry reply' : 'Send reply'}
+                aria-label={replyError ? t('Retry reply') : t('Send reply')}
                 disabled={typing || voiceBusy || !draft.trim()}
                 className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground outline-none transition-all focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
               >
@@ -385,13 +386,13 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
             </form>
             {voiceBusy && (
               <p role="status" className="text-xs text-muted-foreground">
-                {voice.status === 'requesting' && 'Waiting for microphone access…'}
-                {voice.status === 'recording' && 'Recording. Tap stop when you’re done.'}
-                {voice.status === 'transcribing' && 'Transcribing your reply…'}
+                {voice.status === 'requesting' && t('Waiting for microphone access…')}
+                {voice.status === 'recording' && t('Recording. Tap stop when you’re done.')}
+                {voice.status === 'transcribing' && t('Transcribing your reply…')}
               </p>
             )}
             {(replyError || voice.error) && (
-              <p role="alert" className="text-xs text-foreground">{replyError || voice.error}</p>
+              <p role="alert" className="text-xs text-foreground">{t(replyError || voice.error || '')}</p>
             )}
           </>
         )}
@@ -400,17 +401,17 @@ function PracticeSession({ mission, venue }: { mission: Mission; venue: MissionV
           <>
             {completed && !mission.partner ? (
               <Link href="/roadmap" className={cta('primary')}>
-                See your roadmap
+                {t('See your roadmap')}
               </Link>
             ) : (
               <Link href={links.realWorld} className={cta('real')}>
                 <Footprints className="size-4" aria-hidden="true" />
-                Try the real-world mission
+                {t('Try the real-world mission')}
               </Link>
             )}
             <button type="button" onClick={restart} className={cta('outline')}>
               <RotateCcw className="size-4" aria-hidden="true" />
-              Practice again
+              {t('Practice again')}
             </button>
           </>
         )}
