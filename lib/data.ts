@@ -31,10 +31,10 @@ export type MissionPartner = {
   practiceRole: string
   openingLine?: Lines
   openingReplies: string[]
-  objectives: string[]
-  phrases: { text: string; note: string }[]
+  objectives?: string[]
+  phrases?: { text: string; note: string }[]
   dialogue: { speaker: 'them' | 'you'; text: string }[]
-  offer: { headline: string; redemptionInstructions?: string }
+  offer: { headline: string; redemptionInstructions?: string; theme?: 'plum' | 'jade' }
 }
 
 export type Mission = {
@@ -351,17 +351,17 @@ export const MISSIONS: Mission[] = [
   {
     id: 'restaurant-recommendation',
     levelId: 2,
-    title: 'Ask for a Restaurant Recommendation',
-    summary: 'Ask a local where to eat and get details you can act on.',
+    title: 'Ask for a Menu Recommendation',
+    summary: 'Ask a restaurant server what they recommend and find a dish that suits you.',
     context: 'Restaurant',
-    place: 'your neighborhood',
+    place: 'any restaurant',
     partner: {
       name: 'Ziggle Tofu & Grill',
       address: '149-06 41st Ave, Flushing, NY 11355',
       neighborhood: 'Flushing, Queens',
       description: 'A Korean restaurant serving soft tofu stew, bibimbap, and Korean barbecue.',
-      missionTitle: 'Ask for a Recommendation at Ziggle',
-      visitInstructions: 'Visit the Flushing restaurant and ask a staff member in English what they recommend from the menu.',
+      missionTitle: 'Ask for a Menu Recommendation at Ziggle',
+      visitInstructions: 'Ask a staff member at Ziggle what they recommend from the menu. Share a preference and ask a follow-up about the dish.',
       practiceSummary: 'Ask a server at Ziggle for a dish recommendation and follow up about the menu.',
       practiceRole: 'restaurant server',
       openingLine: 'Welcome to Ziggle! Have you been here before, or can I recommend something?',
@@ -369,17 +369,6 @@ export const MISSIONS: Mission[] = [
         'It’s my first time. What dish would you recommend?',
         'I like tofu. What would you suggest?',
         'Could you recommend something mild?',
-      ],
-      objectives: [
-        'Ask a staff member to recommend a dish',
-        'Share a preference, such as what you like or how spicy you want it',
-        'Ask one follow-up question about the recommendation and thank the staff',
-      ],
-      phrases: [
-        { text: 'What dish would you recommend for a first visit?', note: 'Ask for a recommendation' },
-        { text: 'I’d like something mild. What would you suggest?', note: 'Share your preference' },
-        { text: 'How spicy is the soft tofu stew?', note: 'Ask a follow-up question' },
-        { text: 'That sounds great. Thanks for the recommendation!', note: 'End the conversation politely' },
       ],
       dialogue: [
         { speaker: 'them', text: 'Welcome to Ziggle! Can I recommend something?' },
@@ -389,67 +378,70 @@ export const MISSIONS: Mission[] = [
         { speaker: 'them', text: 'Let me tell you a little more about it.' },
         { speaker: 'you', text: 'Thanks for the recommendation!' },
       ],
-      offer: { headline: 'Free dessert' },
+      offer: { headline: 'Free dessert', theme: 'jade' },
     },
     difficulty: 'Intermediate',
     xp: 90,
     minutes: 15,
     icon: 'utensils',
-    persona: { name: 'Leo', role: 'local' },
+    persona: { name: 'Leo', role: 'restaurant server' },
     objectives: [
-      'Ask for a recommendation nearby',
-      'Share a preference or budget',
-      'Ask a follow-up, like what to order',
+      'Ask a staff member to recommend a dish',
+      'Share a preference, such as what you like or how spicy you want it',
+      'Ask a follow-up question about the dish',
     ],
     phrases: [
-      { text: 'Could you recommend a good place to eat around here?', note: 'Asking for a recommendation' },
-      { text: "I'm looking for something not too expensive.", note: 'Sharing your budget' },
-      { text: 'What would you order there?', note: 'A natural follow-up' },
-      { text: 'Do I need a reservation?', note: 'Checking before you go' },
+      { text: 'What dish would you recommend for a first visit?', note: 'Ask for a recommendation' },
+      { text: 'I’d like something mild. What would you recommend?', note: 'Share a preference' },
+      { text: 'How spicy is that dish?', note: 'Ask a follow-up question' },
+      { text: 'That sounds great. Thanks for the recommendation!', note: 'Thank the server' },
     ],
     dialogue: [
-      { speaker: 'you', text: 'Could you recommend a good place to eat around here?' },
+      { speaker: 'them', text: 'Welcome! Can I help you with the menu?' },
+      { speaker: 'you', text: 'Yes, please. What dish would you recommend?' },
       { speaker: 'them', text: 'What kind of food do you like?' },
-      { speaker: 'you', text: 'Something casual and not too expensive.' },
-      { speaker: 'them', text: 'Try Noodle House on the corner.' },
-      { speaker: 'you', text: 'What would you order there?' },
+      { speaker: 'you', text: 'I like noodles, and I’d prefer something mild.' },
+      { speaker: 'them', text: 'I’d suggest our ginger noodles.' },
+      { speaker: 'you', text: 'What vegetables come with the noodles?' },
+      { speaker: 'them', text: 'They come with mushrooms and bok choy.' },
+      { speaker: 'you', text: 'That sounds great. Thanks for the recommendation!' },
     ],
     practice: [
       {
-        ai: 'You look a bit lost. Can I help with something?',
-        goal: 'Ask for a recommendation',
-        keywords: ['recommend', 'place to eat', 'restaurant', 'around here'],
-        tip: '"Could you recommend…" invites a personal answer, not just directions.',
+        ai: 'Welcome! Can I help you with the menu?',
+        goal: 'Ask for a dish recommendation',
+        keywords: ['recommend', 'suggest', 'dish', 'menu'],
+        tip: 'Ask what the server recommends from the menu.',
         options: [
-          { text: 'Yes, please! Could you recommend a good place to eat around here?', rating: 'great', feedback: 'Friendly and clear about what you want.' },
-          { text: 'Where is a restaurant?', rating: 'good', feedback: 'Clear. Asking for a recommendation gets you a better answer.' },
-          { text: "I'm hungry.", rating: 'basic', feedback: 'Turn it into a question so they know how to help.' },
+          { text: 'Yes, please. What dish would you recommend?', rating: 'great', feedback: 'A polite and clear question about the menu.' },
+          { text: 'What’s good?', rating: 'good', feedback: 'Clear in context. Mentioning a dish helps you ask a more specific question.' },
+          { text: 'I’m hungry.', rating: 'basic', feedback: 'Ask the server for a specific recommendation.' },
         ],
       },
       {
-        ai: 'Of course! What kind of food are you in the mood for?',
-        goal: 'Share a preference or budget',
-        keywords: ['casual', 'expensive', 'cheap', 'budget', 'something', 'noodles'],
-        tip: 'Give one preference and one limit, like a cuisine plus a budget.',
+        ai: 'Of course! What kind of food do you like?',
+        goal: 'Share a food preference',
+        keywords: ['mild', 'spicy', 'vegetarian', 'noodles', 'prefer', 'like'],
+        tip: 'Name something you like or say how spicy you want it.',
         options: [
-          { text: 'Something casual and not too expensive. Maybe noodles.', rating: 'great', feedback: 'A style, a budget, and a cuisine. Very easy to answer.' },
-          { text: 'Anything is fine.', rating: 'good', feedback: 'Friendly, but a preference helps them choose for you.' },
-          { text: 'Food.', rating: 'basic', feedback: 'Share a type of food or a budget to get a useful answer.' },
+          { text: 'I like noodles, and I’d prefer something mild.', rating: 'great', feedback: 'The type of dish and spice level help the server choose.' },
+          { text: 'Anything is fine.', rating: 'good', feedback: 'Friendly. Giving one preference would help the server narrow it down.' },
+          { text: 'Food.', rating: 'basic', feedback: 'Give an example of a dish or flavor you like.' },
         ],
       },
       {
-        ai: "Then try Noodle House on the corner. It's my favourite.",
-        goal: 'Ask a follow-up question',
-        keywords: ['order', 'reservation', 'what would', 'busy', 'far'],
-        tip: 'A follow-up like "What would you order?" turns a tip into a real conversation.',
+        ai: 'I’d suggest our ginger noodles.',
+        goal: 'Ask a follow-up about the dish',
+        keywords: ['vegetables', 'ingredients', 'spicy', 'portion', 'come with'],
+        tip: 'Ask about the ingredients, spice level, or portion size.',
         options: [
-          { text: 'That sounds great. What would you order there?', rating: 'great', feedback: 'You showed interest and kept the chat going.' },
-          { text: 'Is it far?', rating: 'good', feedback: 'Useful question. Asking what to order keeps the chat going.' },
-          { text: 'Thanks, bye.', rating: 'basic', feedback: 'Before you go, ask one follow-up to get the most from the tip.' },
+          { text: 'That sounds good. What vegetables come with the noodles?', rating: 'great', feedback: 'You named the dish and asked a clear follow-up.' },
+          { text: 'What’s in it?', rating: 'good', feedback: 'The server can answer. Asking about a specific ingredient would get you more detail.' },
+          { text: 'Thanks!', rating: 'basic', feedback: 'That’s polite. Ask one follow-up about the dish before you wrap up.' },
         ],
       },
     ],
-    closing: "Get the beef noodle soup. You won't regret it!",
+    closing: 'You’re welcome. Let me know if you have any other questions about the menu.',
   },
   {
     id: 'find-product',

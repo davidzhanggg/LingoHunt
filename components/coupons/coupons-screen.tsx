@@ -20,9 +20,14 @@ export function CouponsScreen() {
       <ScreenHeader title="My coupons" backHref="/" />
       <ScreenBody className="space-y-4">
         {coupons.length > 0 ? (
-          <ul className="space-y-4" aria-label="Saved partner coupons">
+          <ul
+            className="isolate [&>li+li]:-mt-5 [&>li:has(details[open])+li]:mt-3"
+            aria-label="Saved partner coupons"
+          >
             {coupons.map(({ missionId, partner }) => (
-              <li key={missionId}><PartnerCoupon partner={partner} saved /></li>
+              <li key={missionId} className="relative">
+                <PartnerCoupon partner={partner} saved />
+              </li>
             ))}
           </ul>
         ) : (

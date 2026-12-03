@@ -23,7 +23,7 @@ export function VenueSelectionScreen({ missionId }: { missionId: string }) {
   const options = [
     {
       venue: 'local',
-      title: mission.context === 'Restaurant' ? 'In your neighborhood' : 'Any local café or bakery',
+      title: mission.context === 'Restaurant' ? 'Any local restaurant' : 'Any local café or bakery',
       detail: localCompleted ? 'View your completed mission.' : 'Have the conversation somewhere near you and add a short reflection.',
       location: undefined,
       icon: MapPin,
