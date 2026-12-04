@@ -2,12 +2,29 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { spanish } from '@/lib/i18n/es'
+import { simplifiedChinese } from '@/lib/i18n/zh-hans'
 
-export type InterfaceLanguage = 'en' | 'es'
+export const INTERFACE_LANGUAGES = {
+  en: { label: 'English', flag: '/flags/us.png' },
+  es: { label: 'Español', flag: '/flags/es.png' },
+  'zh-Hans': { label: '简体中文', flag: '/flags/cn.png' },
+} as const
+
+export type InterfaceLanguage = keyof typeof INTERFACE_LANGUAGES
 type Values = Record<string, string | number>
 
+const dictionaries: Partial<Record<InterfaceLanguage, Readonly<Record<string, string>>>> = {
+  es: spanish,
+  'zh-Hans': simplifiedChinese,
+}
+
+export function isInterfaceLanguage(value: string | null): value is InterfaceLanguage {
+  return value !== null && Object.hasOwn(INTERFACE_LANGUAGES, value)
+}
+
 function translate(language: InterfaceLanguage, message: string, values?: Values) {
-  const template = language === 'es' && Object.hasOwn(spanish, message) ? spanish[message] : message
+  const dictionary = dictionaries[language]
+  const template = dictionary && Object.hasOwn(dictionary, message) ? dictionary[message] : message
   return values ? template.replace(/\{(\w+)\}/g, (placeholder, key: string) => String(values[key] ?? placeholder)) : template
 }
 
@@ -24,7 +41,8 @@ export function InterfaceLanguageProvider({ children }: { children: ReactNode })
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) === 'es') setLanguage('es')
+      const savedLanguage = window.localStorage.getItem(STORAGE_KEY)
+      if (isInterfaceLanguage(savedLanguage)) setLanguage(savedLanguage)
     } catch {
       // The language can still be changed for the current session.
     }
