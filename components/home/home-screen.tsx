@@ -1,10 +1,12 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Bot, ChevronRight, Globe, Route, Ticket, Trophy } from 'lucide-react'
+import { ArrowRight, Bot, ChevronRight, Route, Ticket, Trophy } from 'lucide-react'
 import { cta } from '@/components/cta'
 import { TodayMissionCard } from '@/components/home/today-mission-card'
+import { InterfaceLanguageSelector } from '@/components/interface-language-selector'
 import { LevelProgressCard } from '@/components/level-progress-card'
 import { ResetProgress } from '@/components/reset-progress'
 import { ScreenBody } from '@/components/screen'
@@ -14,6 +16,7 @@ import { getEarnedCoupons } from '@/lib/journey'
 import { useJourney } from '@/lib/progress'
 
 export function HomeScreen() {
+  const { t } = useInterfaceLanguage()
   const { progress, hydrated, xp, level, recommended } = useJourney()
   const couponCount = getEarnedCoupons(progress).length
 
@@ -31,23 +34,19 @@ export function HomeScreen() {
           />
           <span className="text-lg font-bold tracking-tight text-primary">LingoHunt</span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold">
-          <Globe className="size-3.5 text-primary" aria-hidden="true" />
-          <span className="sr-only">Learning language:</span>
-          {USER.language}
-        </span>
+        <InterfaceLanguageSelector />
       </header>
 
       <ScreenBody className="space-y-4">
         <div>
-          <p className="mb-1 text-sm font-medium text-muted-foreground">Hi, {USER.name}</p>
+          <p className="mb-1 text-sm font-medium text-muted-foreground">{t('Hi, {name}', { name: USER.name })}</p>
           <h1 className="text-balance text-[28px] font-bold leading-[1.1] tracking-tight">
-            Your next conversation.
+            {t('Your next conversation.')}
           </h1>
         </div>
 
         {!hydrated ? (
-          <div role="status" aria-label="Loading your progress" className="space-y-4">
+          <div role="status" aria-label={t('Loading your progress')} className="space-y-4">
             <Skeleton className="h-[122px] rounded-3xl" />
             <Skeleton className="h-12 rounded-2xl" />
             <Skeleton className="h-64 rounded-3xl" />
@@ -68,13 +67,13 @@ export function HomeScreen() {
                   <Trophy className="size-6" aria-hidden="true" />
                 </span>
                 <h2 className="mt-3 text-[22px] font-bold leading-tight tracking-tight">
-                  Every mission complete.
+                  {t('Every mission complete.')}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-foreground/75">
-                  You finished the whole journey. Review it, or reset the demo to run it again.
+                  {t('You finished the whole journey. Review it, or reset the demo to run it again.')}
                 </p>
                 <Link href="/roadmap" className={cta('primary', 'mt-5')}>
-                  Continue Your Journey
+                  {t('Continue Your Journey')}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </section>
@@ -88,9 +87,9 @@ export function HomeScreen() {
                 <Ticket className="size-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">My coupons</span>
+                <span className="block text-sm font-semibold">{t('My coupons')}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {couponCount === 1 ? '1 saved coupon' : `${couponCount} saved coupons`}
+                  {couponCount === 1 ? t('1 saved coupon') : t('{count} saved coupons', { count: couponCount })}
                 </span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -105,10 +104,10 @@ export function HomeScreen() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-accent-foreground">
-                  Quick AI practice
+                  {t('Quick AI practice')}
                 </span>
                 <span className="block text-xs text-accent-foreground/75">
-                  Practice ordering with Maya
+                  {t('Practice ordering with Maya')}
                 </span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-xp" aria-hidden="true" />
@@ -122,9 +121,9 @@ export function HomeScreen() {
                 <Route className="size-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">Your roadmap</span>
+                <span className="block text-sm font-semibold">{t('Your roadmap')}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {progress.completed.length} of {MISSIONS.length} missions complete
+                  {t('{done} of {total} missions complete', { done: progress.completed.length, total: MISSIONS.length })}
                 </span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />

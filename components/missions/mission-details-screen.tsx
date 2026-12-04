@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { Award, Bot, Check, Clock, Flame, Footprints, Target, Zap, type LucideIcon } from 'lucide-react'
 import { DifficultyBadge, XpChip } from '@/components/badges'
@@ -14,6 +15,7 @@ import { useJourney } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 
 export function MissionDetailsScreen({ missionId }: { missionId: string }) {
+  const { t } = useInterfaceLanguage()
   const { progress, hydrated, xp, level } = useJourney()
   const mission = getMission(missionId)
 
@@ -29,7 +31,7 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
     <>
       <ScreenHeader
         title="Mission details"
-        subtitle={`${mission.context} · ${mission.difficulty}`}
+        subtitle={`${t(mission.context)} · ${t(mission.difficulty)}`}
         backHref="/missions"
       />
 
@@ -38,12 +40,12 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
-                {mission.context} mission
+                {t('{context} mission', { context: t(mission.context) })}
               </p>
               <h1 className="mt-1.5 text-balance text-[26px] font-bold leading-[1.1] tracking-tight">
-                {mission.title}
+                {t(mission.title)}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-foreground/75">{mission.summary}</p>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/75">{t(mission.summary)}</p>
             </div>
             <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-card text-primary">
               <MissionIcon icon={mission.icon} className="size-6" />
@@ -58,38 +60,38 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
             <XpChip className="bg-card">{mission.xp} XP</XpChip>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <StatusPill done={practiced} icon={Bot} label="AI practice" />
-            <StatusPill done={completed} icon={Footprints} label="Real world" />
+            <StatusPill done={practiced} icon={Bot} label={t('AI practice')} />
+            <StatusPill done={completed} icon={Footprints} label={t('Real world')} />
           </div>
         </section>
 
-        <Section title="Objectives">
+        <Section title={t('Objectives')}>
           <ul className="space-y-2.5 rounded-3xl border border-border/70 bg-card p-4">
             {mission.objectives.map((objective) => (
               <li key={objective} className="flex items-start gap-3 text-sm leading-snug">
                 <Target className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                {objective}
+                {t(objective)}
               </li>
             ))}
           </ul>
         </Section>
 
-        <Section title="Useful phrases">
+        <Section title={t('Useful phrases')}>
           <ul className="space-y-2">
             {mission.phrases.map((phrase) => (
               <li key={phrase.text} className="rounded-2xl border border-border/70 bg-card p-3.5">
-                <p className="text-sm font-semibold leading-snug">
+                <p lang="en" className="text-sm font-semibold leading-snug">
                   {'“'}
                   {phrase.text}
                   {'”'}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">{phrase.note}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{t(phrase.note)}</p>
               </li>
             ))}
           </ul>
         </Section>
 
-        <Section title="Expected dialogue">
+        <Section title={t('Expected dialogue')}>
           <ol className="space-y-2 rounded-3xl bg-muted/60 p-3.5">
             {mission.dialogue.map((line, index) => {
               const isYou = line.speaker === 'you'
@@ -104,9 +106,9 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
                     )}
                   >
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      {isYou ? 'You' : mission.persona.name}
+                      {isYou ? t('You') : mission.persona.name}
                     </p>
-                    <p className="mt-0.5 text-[13px] font-medium leading-relaxed">{line.text}</p>
+                    <p lang="en" className="mt-0.5 text-[13px] font-medium leading-relaxed">{line.text}</p>
                   </div>
                 </li>
               )
@@ -114,9 +116,9 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
           </ol>
         </Section>
 
-        <Section title="Mission steps">
+        <Section title={t('Mission steps')}>
           <ol className="space-y-3 rounded-3xl border border-border/70 bg-card p-4">
-            {getMissionSteps(mission, 'local').map((step, index) => (
+            {getMissionSteps(mission, 'local', t).map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
                   {index + 1}
@@ -130,24 +132,24 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
           </ol>
         </Section>
 
-        <Section title="Potential rewards">
+        <Section title={t('Potential rewards')}>
           <ul className="space-y-2.5 rounded-3xl bg-accent p-4">
             <Reward
               icon={Zap}
               title={`+${mission.xp} XP`}
-              detail={completed ? 'Already earned' : 'For completing the real-world mission'}
+              detail={completed ? t('Already earned') : t('For completing the real-world mission')}
             />
             <Reward
               icon={Bot}
               title={`+${PRACTICE_XP} XP`}
-              detail={practiced ? 'Earned for your AI practice' : 'For your first AI practice'}
+              detail={practiced ? t('Earned for your AI practice') : t('For your first AI practice')}
             />
-            <Reward icon={Flame} title="Streak" detail="Any activity today keeps your streak alive" />
+            <Reward icon={Flame} title={t('Streak')} detail={t('Any activity today keeps your streak alive')} />
             {level.next && (
               <Reward
                 icon={Award}
-                title={`${level.next.badge} badge`}
-                detail={`Unlocks at Level ${level.next.id}, ${level.toNext} XP away`}
+                title={t('{badge} badge', { badge: t(level.next.badge) })}
+                detail={t('Unlocks at Level {level}, {xp} XP away', { level: level.next.id, xp: level.toNext })}
               />
             )}
           </ul>
@@ -157,11 +159,11 @@ export function MissionDetailsScreen({ missionId }: { missionId: string }) {
       <ScreenFooter>
         <Link href={links.practice} className={cta('primary')}>
           <Bot className="size-4" aria-hidden="true" />
-          {practiced ? 'Practice with AI again' : 'Practice with AI'}
+          {practiced ? t('Practice with AI again') : t('Practice with AI')}
         </Link>
         <Link href={links.realWorld} className={cta(completed && !mission.partner ? 'outline' : 'real')}>
           <Footprints className="size-4" aria-hidden="true" />
-          {mission.partner ? 'Choose a venue' : completed ? 'View completed mission' : 'Start real-world mission'}
+          {mission.partner ? t('Choose a venue') : completed ? t('View completed mission') : t('Start real-world mission')}
         </Link>
       </ScreenFooter>
     </>
@@ -178,6 +180,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function StatusPill({ done, icon: Icon, label }: { done: boolean; icon: LucideIcon; label: string }) {
+  const { t } = useInterfaceLanguage()
   return (
     <span
       className={cn(
@@ -191,7 +194,7 @@ function StatusPill({ done, icon: Icon, label }: { done: boolean; icon: LucideIc
         <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       )}
       {label}
-      <span className="sr-only">{done ? 'done' : 'not done yet'}</span>
+      <span className="sr-only">{done ? t('done') : t('not done yet')}</span>
     </span>
   )
 }

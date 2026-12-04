@@ -1,10 +1,12 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Trash2 } from 'lucide-react'
 import { getMissionMedia, MAX_PROOF_MEDIA_BYTES } from '@/lib/mission-proof'
 
 export function ProofUpload({ disabled, onFileChange }: { disabled?: boolean; onFileChange?: (file: File | null) => void }) {
+  const { t } = useInterfaceLanguage()
   const [proof, setProof] = useState<{ name: string; url: string; video: boolean } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const urlRef = useRef<string | null>(null)
@@ -41,9 +43,9 @@ export function ProofUpload({ disabled, onFileChange }: { disabled?: boolean; on
   return (
     <section className="rounded-3xl border border-border/70 bg-card p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">Add proof</h2>
+        <h2 className="text-sm font-semibold">{t('Add proof')}</h2>
         <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-          Optional
+          {t('Optional')}
         </span>
       </div>
 
@@ -51,17 +53,17 @@ export function ProofUpload({ disabled, onFileChange }: { disabled?: boolean; on
         <div className="mt-3 flex items-center gap-3 rounded-2xl bg-muted/60 p-2.5 duration-300 animate-in fade-in">
           {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, not optimizable */}
           {proof.video ? (
-            <video src={proof.url} muted playsInline preload="metadata" aria-label="Selected proof video" className="size-14 shrink-0 rounded-xl object-cover" />
+            <video src={proof.url} muted playsInline preload="metadata" aria-label={t('Selected proof video')} className="size-14 shrink-0 rounded-xl object-cover" />
           ) : (
-            <img src={proof.url} alt="Preview of your selected proof photo" className="size-14 shrink-0 rounded-xl object-cover" />
+            <img src={proof.url} alt={t('Preview of your selected proof photo')} className="size-14 shrink-0 rounded-xl object-cover" />
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{proof.name}</p>
-            <p className="text-xs text-muted-foreground">Attached on this device only</p>
+            <p className="text-xs text-muted-foreground">{t('Attached on this device only')}</p>
           </div>
           <button
             type="button"
-            aria-label="Remove attachment"
+            aria-label={t('Remove attachment')}
             disabled={disabled}
             onClick={() => {
               release()
@@ -87,17 +89,18 @@ export function ProofUpload({ disabled, onFileChange }: { disabled?: boolean; on
             <ImagePlus className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-semibold">{allowVideo ? 'Attach a photo or video' : 'Upload a photo'}</span>
-            <span className="block text-xs text-muted-foreground">{allowVideo ? 'Up to 15 MB · saved on this device' : 'A receipt or your drink works well'}</span>
+            <span className="block text-sm font-semibold">{allowVideo ? t('Attach a photo or video') : t('Upload a photo')}</span>
+            <span className="block text-xs text-muted-foreground">{allowVideo ? t('Up to 15 MB · saved on this device') : t('A receipt or your drink works well')}</span>
           </span>
         </label>
       )}
-      {error && <p role="alert" className="mt-2 text-xs text-foreground">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-foreground">{t(error)}</p>}
     </section>
   )
 }
 
 export function SavedMissionMedia({ mediaId }: { mediaId: number }) {
+  const { t } = useInterfaceLanguage()
   const [media, setMedia] = useState<{ url: string; name: string; video: boolean } | null>(null)
 
   useEffect(() => {
@@ -116,12 +119,12 @@ export function SavedMissionMedia({ mediaId }: { mediaId: number }) {
 
   if (!media) return null
   return (
-    <section aria-label="Saved mission attachment" className="w-full rounded-3xl border border-border/70 bg-card p-4 text-left">
+    <section aria-label={t('Saved mission attachment')} className="w-full rounded-3xl border border-border/70 bg-card p-4 text-left">
       <h2 className="break-all text-sm font-semibold">{media.name}</h2>
       {media.video ? (
-        <video src={media.url} controls playsInline preload="metadata" aria-label="Saved proof video" className="mt-2 max-h-52 w-full rounded-xl bg-muted" />
+        <video src={media.url} controls playsInline preload="metadata" aria-label={t('Saved proof video')} className="mt-2 max-h-52 w-full rounded-xl bg-muted" />
       ) : (
-        <img src={media.url} alt="Saved mission proof" className="mt-2 max-h-52 w-full rounded-xl object-contain" />
+        <img src={media.url} alt={t('Saved mission proof')} className="mt-2 max-h-52 w-full rounded-xl object-contain" />
       )}
     </section>
   )

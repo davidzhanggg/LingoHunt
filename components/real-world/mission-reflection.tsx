@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { useEffect, useRef, useState } from 'react'
 import { Bot, LoaderCircle, Mic, Square } from 'lucide-react'
 import { cta } from '@/components/cta'
@@ -13,15 +14,16 @@ export function MissionReflectionInput({ value, onChange, voice, disabled }: {
   voice: ReturnType<typeof useVoiceInput>
   disabled: boolean
 }) {
+  const { t } = useInterfaceLanguage()
   const recording = voice.status === 'recording'
 
   return (
     <section className="rounded-3xl border border-border/70 bg-card p-4">
       <label htmlFor="mission-reflection" className="block text-sm font-semibold">
-        What did you say, and what happened next?
+        {t('What did you say, and what happened next?')}
       </label>
       <p id="mission-reflection-hint" className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Add a short reflection to complete this mission. Dictation sends your clip to Gemini for transcription.
+        {t('Add a short reflection to complete this mission. Dictation sends your clip to Gemini for transcription.')}
       </p>
       <textarea
         id="mission-reflection"
@@ -42,15 +44,15 @@ export function MissionReflectionInput({ value, onChange, voice, disabled }: {
           className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border px-3 text-xs font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-50"
         >
           {recording ? <Square className="size-4" aria-hidden="true" /> : <Mic className="size-4" aria-hidden="true" />}
-          {recording ? 'Stop recording' : 'Dictate reflection'}
+          {recording ? t('Stop recording') : t('Dictate reflection')}
         </button>
         {voice.status !== 'idle' && (
           <span role="status" className="text-xs text-muted-foreground">
-            {voice.status === 'requesting' ? 'Waiting for microphone access…' : recording ? 'Recording…' : 'Transcribing…'}
+            {voice.status === 'requesting' ? t('Waiting for microphone access…') : recording ? t('Recording…') : t('Transcribing…')}
           </span>
         )}
       </div>
-      {voice.error && <p role="alert" className="mt-2 text-xs text-foreground">{voice.error}</p>}
+      {voice.error && <p role="alert" className="mt-2 text-xs text-foreground">{t(voice.error)}</p>}
     </section>
   )
 }
@@ -65,6 +67,7 @@ export function SavedMissionProof({ missionId, proof }: { missionId: string; pro
 }
 
 export function MissionReflectionFeedback({ missionId, reflection }: { missionId: string; reflection: string }) {
+  const { t } = useInterfaceLanguage()
   const [feedback, setFeedback] = useState<RealWorldFeedback | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -104,22 +107,22 @@ export function MissionReflectionFeedback({ missionId, reflection }: { missionId
 
   return (
     <section className="w-full rounded-3xl border border-border/70 bg-card p-4 text-left">
-      <h2 className="text-sm font-semibold">Your reflection</h2>
+      <h2 className="text-sm font-semibold">{t('Your reflection')}</h2>
       <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">{reflection}</p>
       {feedback ? (
         <div aria-live="polite" className="mt-3 space-y-2 rounded-2xl bg-secondary p-3 text-sm">
-          <p><strong>What went well</strong><br />{feedback.strength}</p>
-          <p><strong>Next time</strong><br />{feedback.improvement}</p>
-          <p><strong>Phrase to try</strong><br />“{feedback.phraseToTry}”</p>
+          <p><strong>{t('What went well')}</strong><br /><span lang="en">{feedback.strength}</span></p>
+          <p><strong>{t('Next time')}</strong><br /><span lang="en">{feedback.improvement}</span></p>
+          <p><strong>{t('Phrase to try')}</strong><br /><span lang="en">“{feedback.phraseToTry}”</span></p>
         </div>
       ) : (
         <>
-          <p className="mt-3 text-xs text-muted-foreground">Get feedback sends this reflection to Gemini.</p>
+          <p className="mt-3 text-xs text-muted-foreground">{t('Get feedback sends this reflection to Gemini.')}</p>
           <button type="button" onClick={getFeedback} disabled={pending} className={cta('outline', 'mt-2')}>
             {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Bot className="size-4" aria-hidden="true" />}
-            {pending ? 'Getting feedback…' : error ? 'Retry feedback' : 'Get feedback'}
+            {pending ? t('Getting feedback…') : error ? t('Retry feedback') : t('Get feedback')}
           </button>
-          {error && <p role="alert" className="mt-2 text-xs text-foreground">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-xs text-foreground">{t(error)}</p>}
         </>
       )}
     </section>

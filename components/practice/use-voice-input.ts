@@ -10,6 +10,11 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
   const [error, setError] = useState<string | null>(null)
   const active = useRef<AbortController | null>(null)
   const stopCapture = useRef<(() => void) | null>(null)
+  const transcriptHandler = useRef(onTranscript)
+
+  useEffect(() => {
+    transcriptHandler.current = onTranscript
+  }, [onTranscript])
 
   useEffect(() => () => {
     active.current?.abort()
@@ -29,13 +34,13 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
     if (active.current) return
     setError(null)
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setError('Voice input needs a supported browser on HTTPS or localhost. You can type your reply.')
+      setError('Voice input needs a supported browser on HTTPS or localhost.')
       return
     }
 
     const mimeType = VOICE_MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type))
     if (!mimeType) {
-      setError('This browser cannot record in a supported format. You can type your reply.')
+      setError('This browser cannot record in a supported format.')
       return
     }
 
@@ -64,7 +69,7 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
         recordingFailed = true
         window.clearTimeout(timer)
         tracks.forEach((track) => track.stop())
-        finish(controller, 'Could not record your reply. Try again or type it.')
+        finish(controller, 'Could not record your reply. Try again.')
       }
       recorder.onstop = async () => {
         window.clearTimeout(timer)
@@ -95,10 +100,10 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
             finish(controller, message)
             return
           }
-          onTranscript(result.text)
           finish(controller)
+          transcriptHandler.current(result.text)
         } catch {
-          finish(controller, 'Could not transcribe your reply. Try again or type it.')
+          finish(controller, 'Could not transcribe your reply. Try again.')
         }
       }
 
@@ -114,8 +119,8 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
       stream?.getTracks().forEach((track) => track.stop())
       const denied = cause instanceof DOMException && cause.name === 'NotAllowedError'
       finish(controller, denied
-        ? 'Microphone access was blocked. Allow access in your browser or type your reply.'
-        : 'Could not start the microphone. Try again or type your reply.')
+        ? 'Microphone access was blocked. Allow access in your browser to continue.'
+        : 'Could not start the microphone. Try again.')
     }
   }
 

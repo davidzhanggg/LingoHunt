@@ -1,3 +1,6 @@
+'use client'
+
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { Award, Check, Flame } from 'lucide-react'
@@ -48,6 +51,7 @@ function Confetti() {
 export function Celebration({ mission, venue, outcome, proof }: {
   mission: Mission; venue: MissionVenue; outcome: ActivityResult; proof?: MissionProof
 }) {
+  const { t } = useInterfaceLanguage()
   const before = getLevelInfo(outcome.xpBefore)
   const after = getLevelInfo(outcome.xpAfter)
   const leveledUp = after.current.id > before.current.id
@@ -63,11 +67,11 @@ export function Celebration({ mission, venue, outcome, proof }: {
           <span className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary duration-500 animate-in zoom-in-50">
             <Check className="size-8" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-[28px] font-bold leading-tight tracking-tight">You did it.</h1>
+          <h1 className="mt-4 text-[28px] font-bold leading-tight tracking-tight">{t('You did it.')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {partner
-              ? `You completed your visit at ${partner.name}.`
-              : `${mission.title} is done, out in the real world.`}
+              ? t('You completed your visit at {partner}.', { partner: partner.name })
+              : t('{mission} is done, out in the real world.', { mission: t(mission.title) })}
           </p>
         </div>
 
@@ -76,29 +80,29 @@ export function Celebration({ mission, venue, outcome, proof }: {
         {outcome.xpGained > 0 && (
           <div className="rounded-3xl bg-xp-soft p-6 text-center duration-500 animate-in fade-in zoom-in-95">
             <p className="text-5xl font-bold tracking-tight text-xp">+{outcome.xpGained}</p>
-            <p className="mt-1 text-sm font-semibold text-xp">XP earned</p>
+            <p className="mt-1 text-sm font-semibold text-xp">{t('XP earned')}</p>
           </div>
         )}
 
         {proof && <SavedMissionProof missionId={mission.id} proof={proof} />}
 
-        <section aria-label="Level progress" className="rounded-3xl border border-border/70 bg-card p-4">
+        <section aria-label={t('Level progress')} className="rounded-3xl border border-border/70 bg-card p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">
-              Level {after.current.id} · {after.current.name}
+              {t('Level {level} · {name}', { level: after.current.id, name: t(after.current.name) })}
             </p>
             <p className="text-sm font-semibold text-xp">{outcome.xpAfter} XP</p>
           </div>
           <ProgressBar
             value={after.percent}
             from={leveledUp ? 0 : before.percent}
-            label="Level progress"
+            label={t('Level progress')}
             className="mt-3"
           />
           <p className="mt-2 text-xs text-muted-foreground">
             {after.next
-              ? `${after.toNext} XP to Level ${after.next.id} · ${after.next.name}`
-              : 'Top level reached'}
+              ? `${t('{xp} XP to Level {level}', { xp: after.toNext, level: after.next.id })} · ${t(after.next.name)}`
+              : t('Top level reached')}
           </p>
         </section>
 
@@ -108,9 +112,9 @@ export function Celebration({ mission, venue, outcome, proof }: {
               <Award className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold">Level up! Level {after.current.id} unlocked</p>
+              <p className="text-sm font-semibold">{t('Level up! Level {level} unlocked', { level: after.current.id })}</p>
               <p className="text-xs text-secondary-foreground">
-                New badge: {after.current.badge}
+                {t('New badge: {badge}', { badge: t(after.current.badge) })}
               </p>
             </div>
           </section>
@@ -119,17 +123,17 @@ export function Celebration({ mission, venue, outcome, proof }: {
         <div className="flex items-center gap-3 rounded-3xl bg-real-soft p-4">
           <Flame className="size-5 shrink-0 text-real" aria-hidden="true" />
           <p className="text-sm font-semibold text-real-ink">
-            {outcome.streak}-day streak{outcome.streakIncreased ? ' · extended today' : ''}
+          {t('{days}-day streak', { days: outcome.streak })}{outcome.streakIncreased ? t(' · extended today') : ''}
           </p>
         </div>
       </ScreenBody>
 
       <ScreenFooter>
         <Link href={partner ? '/coupons' : '/roadmap'} className={cta('primary')}>
-          {partner ? 'View my coupons' : 'See Updated Roadmap'}
+          {partner ? t('View my coupons') : t('See Updated Roadmap')}
         </Link>
         <Link href={partner ? '/roadmap' : '/'} className={cta('outline')}>
-          {partner ? 'See Updated Roadmap' : 'Back to Home'}
+          {partner ? t('See Updated Roadmap') : t('Back to Home')}
         </Link>
       </ScreenFooter>
     </>

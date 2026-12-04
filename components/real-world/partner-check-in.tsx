@@ -1,5 +1,6 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { useEffect, useState } from 'react'
 import { QrCode } from 'lucide-react'
 import { cta } from '@/components/cta'
@@ -16,6 +17,7 @@ export function PartnerCheckIn({ missionId, partnerName, checklistComplete, veri
   verified: boolean
   onVerified: (code: string) => void
 }) {
+  const { t } = useInterfaceLanguage()
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,34 +101,36 @@ export function PartnerCheckIn({ missionId, partnerName, checklistComplete, veri
       <div className="flex items-start gap-3">
         <QrCode className="mt-0.5 size-5 shrink-0 text-real-ink" aria-hidden="true" />
         <div>
-          <h2 className="text-sm font-semibold">Verify your visit</h2>
+          <h2 className="text-sm font-semibold">{t('Verify your visit')}</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {challenge?.demo ? 'This demo lets you simulate the staff scan.' : `Show your QR code to staff at ${partnerName} to confirm your visit.`}
+            {challenge?.demo
+              ? t('This demo lets you simulate the staff scan.')
+              : t('Show your QR code to staff at {partner} to confirm your visit.', { partner: partnerName })}
           </p>
         </div>
       </div>
       {verified ? (
         <p role="status" className="mt-3 rounded-xl bg-card p-3 text-sm font-semibold text-real-ink">
-          {challenge?.demo ? 'Demo visit confirmed.' : 'Visit verified.'} You can complete the mission and unlock your coupon.
+          {challenge?.demo ? t('Demo visit confirmed.') : t('Visit verified.')} {t('You can complete the mission and unlock your coupon.')}
         </p>
       ) : challenge && checklistComplete ? (
         <div className="mt-3 flex flex-col items-center rounded-2xl bg-white p-3 text-center text-slate-900">
-          <img src={challenge.qr} alt={`QR code for ${partnerName} staff to verify your visit`} width={240} height={240} className="h-auto w-full max-w-60" />
+          <img src={challenge.qr} alt={t('QR code for {partner} staff to verify your visit', { partner: partnerName })} width={240} height={240} className="h-auto w-full max-w-60" />
           {challenge.demo ? (
             <>
-              <p className="text-sm font-semibold">Demo QR</p>
+              <p className="text-sm font-semibold">{t('Demo QR')}</p>
               <button type="button" onClick={() => submit('simulate')} disabled={pending} className={cta('real', 'mt-3')}>
-                {pending ? 'Confirming…' : 'Simulate staff scan'}
+                {pending ? t('Confirming…') : t('Simulate staff scan')}
               </button>
             </>
-          ) : <p role="status" className="text-sm font-medium">Waiting for staff confirmation</p>}
+          ) : <p role="status" className="text-sm font-medium">{t('Waiting for staff confirmation')}</p>}
         </div>
       ) : (
         <button type="button" onClick={() => submit('create')} disabled={!checklistComplete || pending} className={cta('outline', 'mt-3 bg-card')}>
-          {pending ? 'Generating QR…' : 'Generate QR code'}
+          {pending ? t('Generating QR…') : t('Generate QR code')}
         </button>
       )}
-      {error && <p role="alert" className="mt-2 text-xs text-foreground">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-foreground">{t(error)}</p>}
     </section>
   )
 }

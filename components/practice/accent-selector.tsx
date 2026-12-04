@@ -1,14 +1,16 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { ACCENTS, type AccentId } from '@/lib/data'
 import { setAccent } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 
 export function AccentSelector({ value }: { value: AccentId }) {
+  const { t } = useInterfaceLanguage()
   return (
     <div
       role="group"
-      aria-label="Accent"
+      aria-label={t('Accent')}
       className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-5 pb-2 pt-0.5"
     >
       {ACCENTS.map((accent) => {
@@ -26,7 +28,7 @@ export function AccentSelector({ value }: { value: AccentId }) {
                 : 'border-border bg-card text-muted-foreground hover:bg-muted',
             )}
           >
-            {accent.label}
+            {t(accent.label)}
           </button>
         )
       })}

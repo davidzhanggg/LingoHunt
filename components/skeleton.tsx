@@ -1,3 +1,6 @@
+'use client'
+
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { cn } from '@/lib/utils'
 
 export function Skeleton({ className }: { className?: string }) {
@@ -5,10 +8,11 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function ScreenSkeleton() {
+  const { t } = useInterfaceLanguage()
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={t('Loading')}
       className="flex min-h-0 flex-1 flex-col gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))]"
     >
       <Skeleton className="h-5 w-28" />

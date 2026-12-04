@@ -1,3 +1,6 @@
+'use client'
+
+import { useInterfaceLanguage } from '@/components/interface-language'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -13,20 +16,21 @@ export function ScreenHeader({
   backHref?: string
   action?: React.ReactNode
 }) {
+  const { t } = useInterfaceLanguage()
   return (
     <header className="flex shrink-0 items-center gap-1.5 px-4 pb-2 pt-[max(0.875rem,env(safe-area-inset-top))]">
       {backHref && (
         <Link
           href={backHref}
-          aria-label="Go back"
+          aria-label={t('Go back')}
           className="-ml-1.5 flex size-10 shrink-0 items-center justify-center rounded-full outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40"
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
         </Link>
       )}
       <div className={cn('min-w-0 flex-1', !backHref && 'pl-1')}>
-        <p className="truncate text-[15px] font-semibold leading-tight">{title}</p>
-        {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+        <p className="truncate text-[15px] font-semibold leading-tight">{t(title)}</p>
+        {subtitle && <p className="truncate text-xs text-muted-foreground">{t(subtitle)}</p>}
       </div>
       {action}
     </header>

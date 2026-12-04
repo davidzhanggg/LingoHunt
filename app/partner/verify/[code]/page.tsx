@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { InterfaceText } from '@/components/interface-language'
 import { StaffApproval } from '@/components/real-world/staff-approval'
 import { ScreenBody, ScreenHeader } from '@/components/screen'
 import { getMission } from '@/lib/data'
@@ -22,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ code: string 
     <>
       <ScreenHeader title="Confirm partner visit" />
       <ScreenBody>
-        {partnerName ? <StaffApproval code={code} partnerName={partnerName} /> : <p role="alert" className="text-sm">{error}</p>}
+        {partnerName ? <StaffApproval code={code} partnerName={partnerName} /> : <p role="alert" className="text-sm"><InterfaceText>{error}</InterfaceText></p>}
       </ScreenBody>
     </>
   )

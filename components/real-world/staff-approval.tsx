@@ -1,9 +1,11 @@
 'use client'
 
+import { useInterfaceLanguage } from '@/components/interface-language'
 import { useState } from 'react'
 import { cta } from '@/components/cta'
 
 export function StaffApproval({ code, partnerName }: { code: string; partnerName: string }) {
+  const { t } = useInterfaceLanguage()
   const [staffCode, setStaffCode] = useState('')
   const [pending, setPending] = useState(false)
   const [approved, setApproved] = useState(false)
@@ -13,7 +15,7 @@ export function StaffApproval({ code, partnerName }: { code: string; partnerName
     <section className="rounded-3xl border border-border/70 bg-card p-5">
       <h1 className="text-xl font-bold">{partnerName}</h1>
       {approved ? (
-        <p className="mt-3 text-sm font-semibold text-primary" role="status">Visit approved. The learner can now complete their mission.</p>
+        <p className="mt-3 text-sm font-semibold text-primary" role="status">{t('Visit approved. The learner can now complete their mission.')}</p>
       ) : (
         <form className="mt-4 space-y-3" onSubmit={async (event) => {
           event.preventDefault()
@@ -39,16 +41,16 @@ export function StaffApproval({ code, partnerName }: { code: string; partnerName
             setPending(false)
           }
         }}>
-          <label htmlFor="staff-code" className="block text-sm font-medium">Staff code</label>
+          <label htmlFor="staff-code" className="block text-sm font-medium">{t('Staff code')}</label>
           <input
             id="staff-code" type="password" autoComplete="off" maxLength={160}
             required value={staffCode} onChange={(event) => setStaffCode(event.target.value)}
             className="w-full rounded-xl border border-input bg-background p-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           />
           <button type="submit" disabled={pending || !staffCode} className={cta('primary')}>
-            {pending ? 'Confirming…' : 'Confirm visit'}
+            {pending ? t('Confirming…') : t('Confirm visit')}
           </button>
-          {error && <p role="alert" className="text-sm text-foreground">{error}</p>}
+          {error && <p role="alert" className="text-sm text-foreground">{t(error)}</p>}
         </form>
       )}
     </section>
