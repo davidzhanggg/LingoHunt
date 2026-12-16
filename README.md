@@ -2,7 +2,10 @@
 
 LingoHunt helps English learners feel ready for everyday conversations. It was built for Cornell Tech’s Product Studio, with international students and newcomers in New York City as its first audience. A learner may know how to order a drink or ask for directions and still freeze when the other person asks an unexpected question. LingoHunt lets them rehearse that moment before trying it in person.
 
-[Watch the demo video](LingoHunt_Demo.mp4) · [Open the Demo Day web app](https://lingohunt-kappa.vercel.app/)
+[Open the web app](https://lingohunt-kappa.vercel.app/) · Watch the demo video:
+
+https://github.com/user-attachments/assets/c74d935d-3393-4368-862c-c0ea5ddc8de5
+
 
 ## How it works
 
